@@ -4,12 +4,13 @@
 
 Beyaz EMU harfleri ve yay, ailenin ortak logosudur. Koyu zemin için hazırlanmış
 saydam katmanlar EmuBoykot'tan alınır (varsayılan: ../emuboykot-main). Yay
-EmuGider yeşiline boyanır, altına aynı kabartma tarzında "Gider" yazısı çizilir.
+altına boyanır, tepesine (EmuEzan'daki hilal gibi) ₺ işaretli bir madeni para
+konur, altına aynı kabartma tarzında kalın "Gider" yazısı çizilir.
 Zemin ve ikon düzeni EmuFit / EmuEzan gibidir: koyu zemin, ikonda yalnızca EMU
 ve yay.
 
 Üretilenler:
-  * assets/images/brand/splash/{emu,arc,gider}.webp
+  * assets/images/brand/splash/{emu,arc,para,gider}.webp
   * lib/features/splash/logo_arc_path.g.dart (zemin rengi + yayın çizim sırası)
   * Android: mipmap-*/ic_launcher.png, drawable-*/ic_launcher_foreground.png,
     drawable-*/ic_launcher_monochrome.png, mipmap-anydpi-v26/ic_launcher.xml,
@@ -28,17 +29,21 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-FONT = os.path.join(ROOT, "assets", "fonts", "Nunito-ExtraBold.ttf")
+# "Gider" yazısı EmuEzan'daki "Ezan" gibi kalın ve köşeli. Yazı tipi yalnızca
+# bu betik çalışırken kullanılır (Windows'ta Segoe UI Black); uygulamaya
+# gömülmez, çıktı resimdir.
+FONT = os.environ.get("EMUGIDER_LOGO_FONT", "C:/Windows/Fonts/seguibl.ttf")
 OUT = os.path.join(ROOT, "assets", "images", "brand", "splash")
 RES = os.path.join(ROOT, "android", "app", "src", "main", "res")
 
-# Koyu yeşil zemin (EmuFit'in petrol yeşilinin EmuGider yeşiline yakın hâli).
-BACKGROUND = (0x07, 0x2A, 0x24)
+# Gece laciverti zemin (EmuEzan'a yakın).
+BACKGROUND = (0x07, 0x0F, 0x26)
 
-# Yay ve yazının gölgeden parlağa renkleri.
-GREEN_DARK = np.array([0x0A, 0x4A, 0x3F], np.float32)
-GREEN_MID = np.array([0x14, 0x8C, 0x75], np.float32)
-GREEN_LIGHT = np.array([0x8C, 0xE6, 0xCF], np.float32)
+# Yay, para ve yazının gölgeden parlağa altın renkleri. (Adları eski "yeşil"
+# sürümden kaldı; değerler altındır.)
+GREEN_DARK = np.array([0x6B, 0x45, 0x08], np.float32)
+GREEN_MID = np.array([0xE0, 0xA8, 0x2E], np.float32)
+GREEN_LIGHT = np.array([0xFF, 0xE6, 0x9A], np.float32)
 
 
 def green_ramp(t: np.ndarray) -> np.ndarray:
@@ -58,7 +63,7 @@ def save_webp(rgba: np.ndarray, path: str) -> None:
 
 
 def recolor_arc(path_in: str, path_out: str) -> None:
-    """Kırmızı yayı yeşile çevirir; parlaklık (ışık, gölge, ışıma) korunur."""
+    """Kırmızı yayı altına çevirir; parlaklık (ışık, gölge, ışıma) korunur."""
     img = load(path_in)
     rgb, alpha = img[..., :3], img[..., 3]
     # Kırmızı kanalda parlaklık: koyu kırmızı gölge → koyu yeşil, açık → mint.
@@ -127,10 +132,97 @@ def render_word(text: str, canvas: tuple[int, int], box, path_out: str) -> None:
     save_webp(np.dstack([rgb, alpha * 255]), path_out)
 
 
+def emboss(mask: Image.Image, path_out: str, blur: float = 5) -> None:
+    """Saydam maskeyi render_word'deki gibi altın kabartmaya çevirir."""
+    m = np.asarray(mask).astype(np.float32) / 255
+    surface = np.asarray(mask.filter(ImageFilter.GaussianBlur(blur))).astype(
+        np.float32) / 255
+    surface += np.asarray(mask.filter(ImageFilter.GaussianBlur(blur * 0.4))
+                          ).astype(np.float32) / 255 * 0.6
+    dy, dx = np.gradient(surface)
+    nz = 0.11
+    length = np.sqrt(dx * dx + dy * dy + nz * nz)
+    light = np.array([-0.35, -0.62, 0.70])
+    light /= np.linalg.norm(light)
+    diffuse = np.clip((-dx * light[0] - dy * light[1] + nz * light[2]) / length,
+                      0, 1)
+    color = green_ramp(diffuse ** 1.3 * 1.1 - 0.05)
+    # Yaydaki gibi hafif altın ışıma.
+    glow = np.asarray(mask.filter(ImageFilter.GaussianBlur(blur * 4))).astype(
+        np.float32) / 255 * 0.45
+    alpha = np.maximum(m, glow)
+    weight = (m / np.maximum(alpha, 1e-3))[..., None]
+    rgb = color * weight + GREEN_MID * (1 - weight)
+    save_webp(np.dstack([rgb, alpha * 255]), path_out)
+
+
+def render_coin(arc_path: str, path_out: str) -> None:
+    """Yayın tepesine kısa bir sap ve ₺ işaretli madeni para."""
+    arc = load(arc_path)
+    canvas = arc.shape[1], arc.shape[0]
+    ys, xs = np.nonzero(arc[..., 3] > 200)
+    top = ys.min()
+    cx = xs[ys < top + 3].mean()
+    column = np.nonzero(arc[:, int(round(cx)), 3] > 200)[0]
+    th = column.max() - column.min()  # yay kalınlığı
+
+    scale = 4
+    w, h = canvas[0] * scale, canvas[1] * scale
+    t, x, base = th * scale, cx * scale, (top + th * 0.3) * scale
+    stem_h = t * 0.55
+    r = min(t * 1.55, (base - stem_h - t * 0.5) / 2)
+    cy = base - stem_h - r
+    mask = Image.new("L", (w, h), 0)
+    d = ImageDraw.Draw(mask)
+    d.rounded_rectangle([x - t * 0.2, base - stem_h - r * 0.2, x + t * 0.2,
+                         base + t * 0.2], radius=t * 0.2, fill=255)
+    d.ellipse([x - r, cy - r, x + r, cy + r], fill=255)
+    mask = mask.resize(canvas, Image.LANCZOS)
+    emboss(mask, path_out, blur=max(2, th * 0.12))
+
+    # Oyma: iç halka ve ₺ koyu altınla, yumuşak kenarlı.
+    engrave = Image.new("L", (w, h), 0)
+    e = ImageDraw.Draw(engrave)
+    e.ellipse([x - r * 0.8, cy - r * 0.8, x + r * 0.8, cy + r * 0.8],
+              outline=255, width=int(t * 0.13))
+    e.text((x, cy + r * 0.05), "₺", fill=255,
+           font=ImageFont.truetype(FONT, int(r * 1.25)), anchor="mm")
+    em = np.asarray(engrave.resize(canvas, Image.LANCZOS)).astype(
+        np.float32)[..., None] / 255
+    coin = load(path_out)
+    coin[..., :3] = coin[..., :3] * (1 - em * 0.85) + GREEN_DARK * em * 0.85
+    save_webp(coin, path_out)
+
+
+# Paranın sığması için logo tuvalde küçültülüp aşağı kaydırılır (tuval aynı
+# kalır). x' = x*FIT + FIT_DX, y' = y*FIT + FIT_DY (0..1 oranlarıyla).
+FIT = 0.82
+FIT_DX = (1 - FIT) / 2
+FIT_DY = 1 - FIT - 0.025
+
+
+def fit_layer(path: str) -> None:
+    img = Image.open(path).convert("RGBA")
+    w, h = img.size
+    small = img.resize((round(w * FIT), round(h * FIT)), Image.LANCZOS)
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    out.alpha_composite(small, (round(w * FIT_DX), round(h * FIT_DY)))
+    out.save(path, "WEBP", quality=92, method=6)
+
+
 def write_arc_path(source: str) -> None:
+    import re
     with open(source, encoding="utf-8") as f:
         body = f.read()
     body = body[body.index("const double logoCanvasAspectRatio"):]
+    body = re.sub(
+        r"Offset\(([\d.]+), ([\d.]+)\)",
+        lambda m: "Offset(%.4f, %.4f)" % (float(m[1]) * FIT + FIT_DX,
+                                          float(m[2]) * FIT + FIT_DY),
+        body)
+    body = re.sub(
+        r"(logoArcStrokeRadius = )([\d.]+)",
+        lambda m: "%s%.4f" % (m[1], float(m[2]) * FIT), body)
     color = "0xFF%02X%02X%02X" % BACKGROUND
     target = os.path.join(ROOT, "lib", "features", "splash", "logo_arc_path.g.dart")
     with open(target, "w", encoding="utf-8", newline="\n") as f:
@@ -177,7 +269,7 @@ def icon_square(logo: Image.Image, box, fill: float, mode="RGB") -> Image.Image:
 
 def write_icons() -> None:
     # İkonda "Gider" yazısı da var (EmuFit, EmuEzan, EmuMakroFiş gibi).
-    names = ("emu", "arc", "gider")
+    names = ("emu", "arc", "para", "gider")
     logo = composite(names)
     box = content_box(names)
     # Ailedeki oranlar: eski ikonda EMU genişliğin ~%62'si, uyarlanabilir ön
@@ -247,7 +339,7 @@ def write_icons() -> None:
 
 def write_launch_image() -> None:
     """iOS yerel açılışı: logonun son hâli (kelimeyle birlikte)."""
-    full = composite(("emu", "arc", "gider")).convert("RGB")
+    full = composite(("emu", "arc", "para", "gider")).convert("RGB")
     folder = os.path.join(ROOT, "ios", "Runner", "Assets.xcassets",
                           "LaunchImage.imageset")
     width = 200
@@ -267,6 +359,9 @@ def main() -> None:
     canvas = Image.open(os.path.join(source, "emu.webp")).size
     render_word("Gider", canvas, word_box(os.path.join(source, "boykot.webp")),
                 os.path.join(OUT, "gider.webp"))
+    for name in ("emu", "arc", "gider"):
+        fit_layer(os.path.join(OUT, f"{name}.webp"))
+    render_coin(os.path.join(OUT, "arc.webp"), os.path.join(OUT, "para.webp"))
     write_arc_path(os.path.join(sibling, "lib", "features", "splash",
                                 "logo_arc_path.g.dart"))
     write_launch_image()

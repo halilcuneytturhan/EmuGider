@@ -9,8 +9,9 @@ import 'logo_arc_path.g.dart';
 abstract final class LogoLayers {
   static const String emu = 'assets/images/brand/splash/emu.webp';
   static const String arc = 'assets/images/brand/splash/arc.webp';
+  static const String para = 'assets/images/brand/splash/para.webp';
   static const String gider = 'assets/images/brand/splash/gider.webp';
-  static const List<String> all = [emu, arc, gider];
+  static const List<String> all = [emu, arc, para, gider];
 }
 
 /// Üç boyutlu "EMU Gider" logosu (durağan).
@@ -49,7 +50,7 @@ double introLogoWidth(Size screen) => (screen.width * 0.66).clamp(190, 290);
 
 /// EMU ailesinin açılış dili (EmuFit, EmuMini, EmuEzan, EmuBoykot ile aynı
 /// sıra): koyu zeminde önce "EMU" harfleri soldan sağa belirir, ardından
-/// yeşil yay çizilir, en son "Gider" yükselerek gelir. Altında EmuEzan'daki
+/// altın yay çizilir, tepesinde ₺ parası belirir, en son "Gider" yükselerek gelir. Altında EmuEzan'daki
 /// gibi ince bir yükleme çubuğu dolar. Bitince [child] yumuşak geçişle
 /// görünür. Hareket azaltma açıksa logo durağan gösterilir.
 ///
@@ -220,6 +221,16 @@ class _AnimatedLogo extends AnimatedWidget {
               ClipPath(
                 clipper: _ArcRevealClipper(arc),
                 child: _layer(LogoLayers.arc),
+              ),
+            // Para: yay bitince tepesinde büyüyerek belirir.
+            if (wordFade > 0)
+              Opacity(
+                opacity: wordFade,
+                child: Transform.scale(
+                  scale: 0.6 + 0.4 * word,
+                  alignment: const Alignment(0, -0.78),
+                  child: _layer(LogoLayers.para),
+                ),
               ),
             // Gider: hafifçe yükselerek belirir.
             if (wordFade > 0)
