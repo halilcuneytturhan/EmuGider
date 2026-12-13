@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/app_scope.dart';
 import '../../app/theme/app_palette.dart';
 import '../../app/theme/app_text.dart';
+import '../../core/models/category.dart';
 import '../../core/models/expense.dart';
 import '../../core/utils/expense_parser.dart';
 import '../../core/utils/money.dart';
@@ -35,6 +36,8 @@ class _ExpenseEditSheetState extends State<_ExpenseEditSheet> {
   late final TextEditingController _amount = TextEditingController(
     text: Money.number(widget.expense.amountKurus),
   );
+  late ExpenseCategory _category = widget.expense.category;
+  bool _categoryTouched = false;
   String? _amountError;
   bool _busy = false;
 
@@ -58,6 +61,10 @@ class _ExpenseEditSheetState extends State<_ExpenseEditSheet> {
       widget.expense.copyWith(
         name: ExpenseParser.capitalize(name),
         amountKurus: amount,
+        // Kategori seçilmediyse yeni ada göre yeniden tahmin edilir.
+        category: _categoryTouched || name == widget.expense.name
+            ? _category
+            : ExpenseCategory.guess(name),
       ),
     );
     if (mounted) Navigator.pop(context, true);
@@ -109,6 +116,25 @@ class _ExpenseEditSheetState extends State<_ExpenseEditSheet> {
                 suffixText: 'TL',
                 errorText: _amountError,
               ),
+            ),
+            const SizedBox(height: 16),
+            Text('Kategori', style: context.text.bodyStrong),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final c in ExpenseCategory.values)
+                  ChoiceChip(
+                    avatar: Icon(c.icon, size: 18, color: c.color),
+                    label: Text(c.label),
+                    selected: c == _category,
+                    onSelected: (_) => setState(() {
+                      _category = c;
+                      _categoryTouched = true;
+                    }),
+                  ),
+              ],
             ),
             const SizedBox(height: 20),
             FilledButton(

@@ -6,11 +6,13 @@ import '../../app/navigation/main_shell.dart';
 import '../../app/theme/app_palette.dart';
 import '../../app/theme/app_dimens.dart';
 import '../../app/theme/app_text.dart';
+import '../../core/models/category.dart';
 import '../../core/models/expense.dart';
 import '../../core/utils/day.dart';
 import '../../core/utils/money.dart';
 import '../../core/widgets/common.dart';
 import '../shared/expense_list.dart';
+import 'category_breakdown.dart';
 import 'month_calendar.dart';
 
 /// Geçmiş: ayın toplamı, her günün altında o gün harcanan tutarı gösteren
@@ -29,6 +31,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   int _seenRevision = -1;
 
   Map<int, int> _totals = const {};
+  Map<ExpenseCategory, int> _categories = const {};
   List<Expense> _dayExpenses = const [];
   List<({String name, int totalKurus, int count})> _top = const [];
   int _request = 0;
@@ -52,11 +55,16 @@ class _HistoryScreenState extends State<HistoryScreen> {
     final totals = await _state.monthTotals(_month.year, _month.month);
     final expenses = await _state.expensesOn(_selected);
     final top = await _state.monthTop(_month.year, _month.month);
+    final categories = await _state.monthCategoryTotals(
+      _month.year,
+      _month.month,
+    );
     if (!mounted || request != _request) return;
     setState(() {
       _totals = totals;
       _dayExpenses = expenses;
       _top = top;
+      _categories = categories;
     });
   }
 
@@ -121,6 +129,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
               emptyText: 'Bu güne harcama yazılmamış.',
               onChanged: _load,
             ),
+            if (monthTotal > 0) ...[
+              SectionTitle('${Day.months[_month.month - 1]} kategorileri'),
+              CategoryBreakdown(totals: _categories),
+            ],
             if (_top.isNotEmpty) ...[
               SectionTitle('${Day.months[_month.month - 1]} ayında en çok'),
               AppCard(

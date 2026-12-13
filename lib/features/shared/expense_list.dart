@@ -6,6 +6,7 @@ import '../../app/theme/app_text.dart';
 import '../../core/models/expense.dart';
 import '../../core/utils/money.dart';
 import '../../core/widgets/common.dart' show AppCard;
+import 'category_badge.dart';
 import 'expense_edit_sheet.dart';
 
 /// Harcama listesi kartı. Satıra dokununca düzenleme açılır, sola
@@ -155,6 +156,8 @@ class _ExpenseRow extends StatelessWidget {
             ),
             child: Row(
               children: [
+                CategoryBadge(expense.category),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     expense.name,

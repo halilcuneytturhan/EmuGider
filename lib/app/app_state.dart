@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../core/models/expense.dart';
 import '../core/services/app_database.dart';
 import '../core/services/expense_backup.dart';
+import '../core/models/category.dart';
 import '../core/services/reminder_scheduler.dart';
 import '../core/services/review_prompter.dart';
 import '../core/utils/day.dart';
@@ -76,6 +77,26 @@ class AppState extends ChangeNotifier {
   /// açılmazsa hatırlatmalar kendiliğinden durur.
   static const int reminderHorizonDays = 14;
 
+  int? _budgetKurus;
+  int _monthTotal = 0;
+
+  /// Aylık bütçe (kuruş); belirlenmemişse `null`.
+  int? get budgetKurus => _budgetKurus;
+
+  /// Bugünün ayındaki toplam harcama.
+  int get monthTotal => _monthTotal;
+
+  /// Bütçenin harcanan oranı (0–∞); bütçe yoksa `null`.
+  double? get budgetUsage =>
+      _budgetKurus == null ? null : _monthTotal / _budgetKurus!;
+
+  /// Ayarlar > Aylık bütçe. `null` ya da 0 bütçeyi kaldırır.
+  Future<void> setBudget(int? kurus) async {
+    _budgetKurus = (kurus == null || kurus <= 0) ? null : kurus;
+    await database.setSetting('budget_kurus', '${_budgetKurus ?? ''}');
+    _changed();
+  }
+
   bool _loaded = false;
   DateTime _today = DateTime(2000);
   List<Expense> _todayExpenses = const [];
@@ -122,6 +143,7 @@ class AppState extends ChangeNotifier {
       await database.setting('reminder_minutes') ?? '',
     );
     if (minutes != null) _reminderMinutes = minutes;
+    _budgetKurus = int.tryParse(await database.setting('budget_kurus') ?? '');
     await _reloadToday(notify: false);
     _loaded = true;
     _changed();
@@ -197,6 +219,7 @@ class AppState extends ChangeNotifier {
         name: expense.name,
         amountKurus: expense.amountKurus,
         spentAt: expense.spentAt,
+        category: expense.category,
       ),
     );
     await _reloadToday();
@@ -252,6 +275,13 @@ class AppState extends ChangeNotifier {
       for (final entry in totals.entries)
         int.parse(entry.key.substring(8, 10)): entry.value,
     };
+  }
+
+  /// Ayın kategori → toplam (kuruş) haritası.
+  Future<Map<ExpenseCategory, int>> monthCategoryTotals(int year, int month) {
+    final first = DateTime(year, month, 1);
+    final last = DateTime(year, month, Day.daysInMonth(year, month));
+    return database.categoryTotals(Day.key(first), Day.key(last));
   }
 
   /// Ayda en çok harcanan adlar (en fazla 5); en yüksek toplam önce.
@@ -402,6 +432,8 @@ class AppState extends ChangeNotifier {
   Future<void> _reloadToday({bool notify = true}) async {
     _today = Day.startOf(_clock());
     _todayExpenses = await database.expensesOn(Day.key(_today));
+    final monthDays = await monthTotals(_today.year, _today.month);
+    _monthTotal = monthDays.values.fold(0, (a, b) => a + b);
     final since = _today.subtract(const Duration(days: frequentWindowDays));
     final rows = await database.frequent(sinceKey: Day.key(since));
     _frequent = [

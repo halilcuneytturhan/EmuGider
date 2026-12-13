@@ -15,6 +15,7 @@ import '../../app/theme/app_text.dart';
 import '../../core/models/expense.dart';
 import '../../core/services/expense_backup.dart';
 import '../../core/services/expense_export.dart';
+import '../../core/utils/expense_parser.dart';
 import '../../core/utils/day.dart';
 import '../../core/utils/money.dart';
 import '../../core/widgets/common.dart';
@@ -342,6 +343,26 @@ class SettingsScreen extends StatelessWidget {
     if (picked != null) await state.setAppearance(picked);
   }
 
+  Future<void> _editBudget(BuildContext context) async {
+    final state = AppScope.read(context).state;
+    final current = state.budgetKurus;
+    final result = await showDialog<int>(
+      context: context,
+      useRootNavigator: true,
+      builder: (_) => _BudgetDialog(initialKurus: current),
+    );
+    if (result == null) return; // vazgeçti
+    await state.setBudget(result == 0 ? null : result);
+    if (context.mounted) {
+      showAppSnackBar(
+        context,
+        result == 0
+            ? 'Aylık bütçe kaldırıldı.'
+            : 'Aylık bütçe ${Money.format(result)} oldu.',
+      );
+    }
+  }
+
   void _about(BuildContext context) {
     showAboutDialog(
       context: context,
@@ -394,6 +415,15 @@ class SettingsScreen extends StatelessWidget {
                     icon: Icons.settings_backup_restore_rounded,
                     title: 'Yedekten geri yükle',
                     onTap: () => _restore(context),
+                  ),
+                  Divider(height: 1, color: context.palette.divider),
+                  _SettingsTile(
+                    icon: Icons.savings_outlined,
+                    title: 'Aylık bütçe',
+                    subtitle: AppScope.of(context).state.budgetKurus == null
+                        ? 'Yok'
+                        : Money.format(AppScope.of(context).state.budgetKurus!),
+                    onTap: () => _editBudget(context),
                   ),
                   Divider(height: 1, color: context.palette.divider),
                   const _ReminderTile(),
@@ -567,6 +597,92 @@ class _SettingsTile extends StatelessWidget {
               color: context.palette.textTertiary,
             ),
       onTap: onTap,
+    );
+  }
+}
+
+/// Bütçe girişi. Kaydet → kuruş, Kaldır → 0, Vazgeç → null döner.
+class _BudgetDialog extends StatefulWidget {
+  const _BudgetDialog({this.initialKurus});
+
+  final int? initialKurus;
+
+  @override
+  State<_BudgetDialog> createState() => _BudgetDialogState();
+}
+
+class _BudgetDialogState extends State<_BudgetDialog> {
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.initialKurus == null ? '' : Money.number(widget.initialKurus!),
+  );
+  String? _error;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final kurus = ExpenseParser.parseAmount(
+      _controller.text.replaceAll(' ', ''),
+    );
+    if (kurus == null || kurus <= 0 || kurus > ExpenseParser.maxKurus) {
+      setState(() => _error = 'Geçerli bir tutar yaz, örneğin 15.000');
+      return;
+    }
+    Navigator.pop(context, kurus);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Aylık bütçe'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text(
+            'Bu ay en fazla ne kadar harcamak istiyorsun? Özet ekranında '
+            'kalan tutarı görürsün.',
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            key: const Key('budgetField'),
+            controller: _controller,
+            autofocus: true,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            onSubmitted: (_) => _save(),
+            onChanged: (_) {
+              if (_error != null) setState(() => _error = null);
+            },
+            decoration: InputDecoration(
+              labelText: 'Tutar',
+              suffixText: 'TL',
+              errorText: _error,
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        if (widget.initialKurus != null)
+          TextButton(
+            style: TextButton.styleFrom(
+              foregroundColor: context.palette.danger,
+            ),
+            onPressed: () => Navigator.pop(context, 0),
+            child: const Text('Kaldır'),
+          ),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Vazgeç'),
+        ),
+        TextButton(
+          key: const Key('budgetSave'),
+          onPressed: _save,
+          child: const Text('Kaydet'),
+        ),
+      ],
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
+import '../models/category.dart';
 import '../models/expense.dart';
 
 /// Cihazdaki yerel SQLite veritabanı. Hesap veya sunucu gerektirmez.
@@ -10,8 +11,8 @@ class AppDatabase {
   final Database db;
 
   /// 1: ilk sürüm. 2: kullanıcının eklediği sık kullanılanlar.
-  /// 3: ayarlar (akşam hatırlatıcısı).
-  static const int schemaVersion = 3;
+  /// 3: ayarlar (akşam hatırlatıcısı). 4: harcama kategorisi.
+  static const int schemaVersion = 4;
   static const String fileName = 'emugider.db';
 
   static const String _createFavorites = '''
@@ -47,7 +48,8 @@ class AppDatabase {
                 name TEXT NOT NULL,
                 amount_kurus INTEGER NOT NULL,
                 day TEXT NOT NULL,
-                spent_at TEXT NOT NULL
+                spent_at TEXT NOT NULL,
+                category TEXT
               )''')
             ..execute('CREATE INDEX idx_expenses_day ON expenses(day)')
             ..execute(_createFavorites)
@@ -57,6 +59,21 @@ class AppDatabase {
         onUpgrade: (db, oldVersion, newVersion) async {
           if (oldVersion < 2) await db.execute(_createFavorites);
           if (oldVersion < 3) await db.execute(_createSettings);
+          if (oldVersion < 4) {
+            // Eski harcamalara addan tahmin edilen kategori yazılır.
+            await db.execute('ALTER TABLE expenses ADD COLUMN category TEXT');
+            final rows = await db.query('expenses', columns: ['id', 'name']);
+            final batch = db.batch();
+            for (final r in rows) {
+              batch.update(
+                'expenses',
+                {'category': ExpenseCategory.guess(r['name'] as String).key},
+                where: 'id = ?',
+                whereArgs: [r['id']],
+              );
+            }
+            await batch.commit(noResult: true);
+          }
         },
       ),
     );
@@ -70,6 +87,7 @@ class AppDatabase {
       name: expense.name,
       amountKurus: expense.amountKurus,
       spentAt: expense.spentAt,
+      category: expense.category,
     );
   }
 
@@ -104,6 +122,24 @@ class AppDatabase {
       orderBy: 'spent_at DESC, id DESC',
     );
     return rows.map(Expense.fromRow).toList();
+  }
+
+  /// [fromKey]–[toKey] arasında kategori → toplam (kuruş).
+  Future<Map<ExpenseCategory, int>> categoryTotals(
+    String fromKey,
+    String toKey,
+  ) async {
+    final rows = await db.rawQuery(
+      'SELECT category, SUM(amount_kurus) AS total FROM expenses '
+      'WHERE day BETWEEN ? AND ? GROUP BY category',
+      [fromKey, toKey],
+    );
+    final result = <ExpenseCategory, int>{};
+    for (final r in rows) {
+      final c = ExpenseCategory.fromKey(r['category'] as String?);
+      result[c] = (result[c] ?? 0) + ((r['total'] as int?) ?? 0);
+    }
+    return result;
   }
 
   /// [fromKey] ile [toKey] (ikisi dahil) arasındaki günlerin toplamları.

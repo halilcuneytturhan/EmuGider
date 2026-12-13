@@ -10,6 +10,7 @@ import '../../core/widgets/common.dart';
 import '../add_past/add_past_screen.dart';
 import '../shared/expense_list.dart';
 import '../shared/quick_entry_card.dart';
+import 'budget_card.dart';
 
 /// Ana ekran: bugünün toplamı, "Ne harcadın?" satırı ve bugün eklenenler.
 class TodayScreen extends StatefulWidget {
@@ -68,6 +69,10 @@ class _TodayScreenState extends State<TodayScreen> {
                     ? 'Henüz harcama yazmadın.'
                     : 'Bugün $count harcama yazdın.',
               ),
+              if (state.budgetKurus != null) ...[
+                const SizedBox(height: 14),
+                const BudgetCard(),
+              ],
               const SizedBox(height: 14),
               const QuickEntryCard(),
               const SizedBox(height: 10),
