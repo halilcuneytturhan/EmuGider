@@ -1,9 +1,14 @@
 # EmuGider devam notu
 
-Son güncelleme: 30 Kasım 2026. Yeni oturumda önce bunu okuyun.
+Son güncelleme: 13 Aralık 2026. Yeni oturumda önce bunu okuyun.
+
+> **Doğru klasör:** `C:\Users\cavus\Desktop\gidertakip` (git deposu, GitHub ile eşli).
+> Masaüstündeki `gidertakip-main` 9 Kasım'dan kalma ESKİ bir kopyadır (git yok); orada
+> çalışmayın. 11–12 Aralık'ta yanlışlıkla orada yapılan işler bu depoya taşındı.
 
 ## Durum
-- Dal: `main` (GitHub: halilcuneytturhan/gidertakip). Çalışma ağacı temiz.
+- Dal: `main` (GitHub: halilcuneytturhan/gidertakip). Çalışma ağacı temiz; 13.12.2026'daki
+  işler (logo, kategoriler, bütçe, mağaza görselleri) main'e birleştirilip push edildi.
 - iOS 1.0.0 (3) TestFlight'ta, iç test grubunda; kullanıcı telefona kurdu, test ediyor.
 - Android: `flutter build apk --debug` geçiyor; Play Console'a henüz bir şey yüklenmedi.
 
@@ -39,7 +44,44 @@ Son güncelleme: 30 Kasım 2026. Yeni oturumda önce bunu okuyun.
    kategoriler; 1.3 tekrarlayan gider, kilit, arama, Excel; 1.4 fiş fotoğrafı, çoklu para birimi,
    yıl özeti, otomatik yedek, akıllı tutar; 1.5 ana ekran widget'ı.
 
-## >>> KALDIĞIMIZ YER (09.12.2026) <<<
+10. **13.12.2026 — Yeni logo (lacivert-altın):** kullanıcı yeşili istemedi, EmuEzan tarzı istedi.
+    Zemin gece laciverti `#070F26`, yay ve "Gider" altın; yayın tepesinde (EmuEzan'daki hilal
+    gibi) kabartmalı **₺ madeni para**; "Gider" yazısı kalın/köşeli **Segoe UI Black**
+    (yalnızca üretimde kullanılır, `EMUGIDER_LOGO_FONT` ile değiştirilebilir; Windows yolu
+    varsayılan). Paraya yer açmak için logo tuvalde %82'ye küçültüldü (`FIT` sabitleri), yay
+    çizim yolu (`logo_arc_path.g.dart`) aynı oranla dönüştürülüyor. Yeni katman
+    `assets/images/brand/splash/para.webp`; açılış animasyonunda yaydan sonra büyüyerek gelir.
+    Üretim: `python tool/brand/build_intro_layers.py` (kaynak katmanlar `../emuboykot-main`).
+    Android/iOS ikonları, açılış renkleri (colors.xml, LaunchScreen.storyboard) güncellendi.
+    Elenen renk/süs önizlemeleri: `Desktop\gidertakip-main\logo_onizleme\`.
+11. **13.12.2026 — Kategoriler + grafik + aylık bütçe** (1.2 yol haritasındakiler, şimdilik
+    HERKESE AÇIK; Plus'a bağlanıp bağlanmayacağı kullanıcıyla konuşulmadı):
+    - `lib/core/models/category.dart`: 8 kategori, addan anahtar kelimeyle tahmin
+      (`ExpenseCategory.guess`). Düzenleme sayfasında elle seçilebilir; listede renkli ikon
+      (`features/shared/category_badge.dart`).
+    - Geçmiş: "<Ay> kategorileri" halka grafik + çubuklar (`history/category_breakdown.dart`).
+    - Ayarlar > Aylık bütçe (ayar anahtarı `budget_kurus`); Özet'te `today/budget_card.dart`
+      (kalan, ilerleme, %80 turuncu, aşımda kırmızı, günlük harcanabilir).
+    - Veritabanı **4. sürüm**: `expenses.category` sütunu; yükseltmede eski kayıtlara tahmin.
+    - CSV yedek biçimi DEĞİŞMEDİ (geri yüklemede kategori addan yeniden tahmin edilir).
+    - Hızlı ekleme ve hatırlatıcı zaten vardı, dokunulmadı.
+    - Testler: `category_test`, `budget_test`, `migration_v4_test` (toplam 65 test geçiyor).
+12. **13.12.2026 — Mağaza görselleri yeniden üretildi:** lacivert-altın zemin, 3. görsel kategori
+    grafiği, 4. görsel "Bütçen kontrol altında". iPhone 6.3" seti artık betikte
+    (`TARGETS`). Play öne çıkan görselinde ₺'li logo. App Store Connect / Play'e YÜKLENMEDİ.
+
+## >>> KALDIĞIMIZ YER (13.12.2026) <<<
+1. **Uygulama içi renkler hâlâ yeşil** (`lib/app/theme/app_palette.dart`: `green`, `greenDeep`,
+   `greenSoft`; açık + koyu palet). Kullanıcıya lacivert-altına çevirelim mi diye soruldu,
+   cevap bekleniyor. Değişirse mağaza görselleri yeniden üretilmeli
+   (`store_assets/README.md`'deki komutlar).
+2. Sürüm hâlâ `1.1.0+1`. Kategoriler/bütçe ile çıkılacaksa `pubspec.yaml` 1.2.0'a yükseltilmeli,
+   "What's New" yazılmalı.
+3. Cihazda kontrol edilmedi: yeni açılış animasyonu (para katmanı), koyu modda kategori/bütçe
+   ekranları, v3→v4 veritabanı yükseltmesi gerçek cihazda.
+4. Codemagic → TestFlight derlemesi, sonra App Store'a gönderim; yeni görselleri yüklemek.
+
+## Önceki durum (09.12.2026)
 - 1.0.1 App Store'da yayında (05.12.2026). Ekran görüntüleri için yeni "iPhone with Dynamic
   Island (medium display)" bölümü 1206×2622 istiyor: `store_assets/appstore/iphone_6.3/`.
 - `v1.1` main'e birleştirildi (sürüm 1.1.0+1): koyu mod, simgeden "Harcama ekle", puanlama.
