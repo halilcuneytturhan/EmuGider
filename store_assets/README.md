@@ -5,6 +5,7 @@
 `python tool/store/build_store_assets.py`. Dosya listesi: `manifest.csv`. Metinler (TR + EN): `metinler.csv`.
 
 ## Klasörler
+- `appstore/iphone_6.3/` 1206x2622, 8 görsel (Dynamic Island orta ekran)
 - `appstore/iphone_6.9/` 1290x2796, 8 görsel (`emugider_appstore_tr_01..08.png`)
 - `appstore/iphone_6.5/` 1284x2778, 8 görsel
 - `appstore/ipad_13/` 2064x2752, 8 görsel (`emugider_appstore_ipad13_tr_01..08.png`). Uygulama iPad'de
@@ -17,14 +18,15 @@
 Hepsi alfa kanalı olmayan 24 bit RGB PNG'dir (Play simgesi hariç).
 
 ## Sıra
-1 Yaz, Ekle, bitti · 2 Her gün takvimde · 3 Paran nereye gidiyor? · 4 Sık harcamalar tek dokunuşla ·
+1 Yaz, Ekle, bitti · 2 Her gün takvimde · 3 Paran nereye gidiyor? (kategoriler) · 4 Bütçen kontrol altında ·
 5 Unuttuğun günü sonra ekle · 6 PDF, Word veya CSV · 7 Akşam hatırlatıcısı · 8 Hesap yok, veriler cihazında
 
 ## Tasarım
-Zemin #072A24 → #0B4036 (ikon zemini), ışık #148C75, vurgu #8CE6CF, alt başlık #C6EBE1.
+Zemin #070F26 → #101E45 (ikon zemini, gece laciverti), üst ışık #2A3F7A, vurgu altın #FFD86A,
+alt başlık #D9DFF0.
 Yazı tipi Nunito (ExtraBold başlık, SemiBold alt başlık), uygulamaya gömülü olan font.
 Tutar gösteren ekranlarda "Ekrandaki harcamalar örnektir" etiketi var.
-Gösterilmeyenler (uygulamada yok): kategori, bütçe, grafik, tekrarlayan gider, fiş, banka bağlantısı, bulut.
+Gösterilmeyenler (uygulamada yok): tekrarlayan gider, fiş, banka bağlantısı, bulut.
 
 ## Resmî kaynaklar
 - https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications

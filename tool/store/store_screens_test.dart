@@ -124,6 +124,7 @@ Future<AppState> _sampleState() async {
   await state.addFromText('kahve 85');
   await state.addFavoriteFromText('su 20');
   await state.setReminderOn(true);
+  await state.setBudget(12000 * 100);
   return state;
 }
 
@@ -169,6 +170,21 @@ Future<void> _capture(
   await _settle(tester);
   await tester.drag(find.text('Kasım toplam'), const Offset(0, -900));
   await _shot(tester, dir, 'gecmis_en_cok', ratio);
+
+  // 5b) Geçmiş: ayın kategori dağılımı.
+  await tester.scrollUntilVisible(
+    find.text('Kasım kategorileri'),
+    -200,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await _settle(tester);
+  // Başlık ekranın üstüne yakın gelsin, grafik ve çubuklar tam görünsün.
+  final header = tester.getTopLeft(find.text('Kasım kategorileri'));
+  await tester.drag(
+    find.text('Kasım kategorileri'),
+    Offset(0, 120 - header.dy),
+  );
+  await _shot(tester, dir, 'gecmis_kategori', ratio);
 
   // 6) Ayarlar (hatırlatıcı açık).
   await tester.tap(find.byKey(const ValueKey('nav:Ayarlar')));

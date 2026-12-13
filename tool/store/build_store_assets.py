@@ -33,15 +33,15 @@ ICON_1024 = os.path.join(
 )
 
 # Renkler: ikon/açılış zemini ve uygulama yeşilleri (lib/app/theme/app_palette.dart).
-BG_TOP = (0x07, 0x2A, 0x24)      # ikon zemini
-BG_BOTTOM = (0x0B, 0x40, 0x36)
-GLOW = (0x14, 0x8C, 0x75)        # açılış yayının orta yeşili
-MINT = (0x8C, 0xE6, 0xCF)        # açılış yayının parlak ucu
+BG_TOP = (0x07, 0x0F, 0x26)      # ikon zemini (gece laciverti)
+BG_BOTTOM = (0x10, 0x1E, 0x45)
+GLOW = (0xE0, 0xA8, 0x2E)        # açılış yayının orta altını
+MINT = (0xFF, 0xD8, 0x6A)        # açılış yayının parlak altını (vurgu)
 WHITE = (0xFF, 0xFF, 0xFF)
-SUB = (0xC6, 0xEB, 0xE1)
-NOTE = (0x8F, 0xC2, 0xB5)
-BEZEL = (0x10, 0x18, 0x16)
-BEZEL_EDGE = (0x2E, 0x52, 0x4A)
+SUB = (0xD9, 0xDF, 0xF0)
+NOTE = (0xE6, 0xC2, 0x6E)
+BEZEL = (0x0B, 0x10, 0x1C)
+BEZEL_EDGE = (0x3A, 0x45, 0x66)
 
 
 def font(weight: str, size: int) -> ImageFont.FreeTypeFont:
@@ -71,16 +71,16 @@ SLIDES = [
           True, "Every day on the calendar",
           "Each day shows how much you spent that day.",
           "Günlük harcamayı takvimde bir bakışta görmek"),
-    Slide(3, "gecmis_en_cok", "Paran nereye gidiyor?",
-          "Ayın toplamı ve en çok harcadığın 5 kalem bir arada.",
+    Slide(3, "gecmis_kategori", "Paran nereye gidiyor?",
+          "Harcamaların kendiliğinden kategorilere ayrılır, ayın dağılımı grafikte.",
           True, "Where does your money go?",
-          "Monthly total and your top 5 expenses in one place.",
+          "Expenses are sorted into categories; see the month on a chart.",
           "Ay içinde en çok neye harcandığını anlamak"),
-    Slide(4, "ozet", "Sık harcamalar tek dokunuşla",
-          "Kahve, otobüs, simit… Çipe dokun, hemen eklensin.",
-          True, "Frequent expenses in one tap",
-          "Coffee, bus fare, snacks… Tap a chip to add it.",
-          "Tekrarlanan harcamaları yazmadan eklemek"),
+    Slide(4, "ozet", "Bütçen kontrol altında",
+          "Aylık bütçeni gir; ne kadar kaldığını ve günde ne harcayabileceğini gör.",
+          True, "Stay on budget",
+          "Set a monthly budget; see what's left and your daily allowance.",
+          "Ay sonunu getirmek, bütçeyi aşmamak"),
     Slide(5, "gecmis_gune_ekle", "Unuttuğun günü sonra ekle",
           "Takvimden günü seç, harcamayı o güne yaz.",
           True, "Add a missed day later",
@@ -109,7 +109,7 @@ SAMPLE_NOTE = "Ekrandaki harcamalar örnektir"
 # ---------------------------------------------------------------- yardımcılar
 
 def gradient(w: int, h: int) -> Image.Image:
-    """Dikey koyu yeşil geçiş + üstte yumuşak yeşil ışık."""
+    """Dikey lacivert geçiş + üstte yumuşak ışık."""
     col = Image.new("RGB", (1, h))
     for y in range(h):
         t = y / max(1, h - 1)
@@ -121,7 +121,8 @@ def gradient(w: int, h: int) -> Image.Image:
     r = int(w * 0.75)
     d.ellipse((w // 2 - r, -int(r * 1.1), w // 2 + r, int(r * 0.55)), fill=70)
     glow = soft_blur(glow, w * 0.12)
-    return Image.composite(Image.new("RGB", (w, h), GLOW), base, glow)
+    # Altın ışık laciverde karışınca çamurlaşıyor; üst ışık açık lacivert.
+    return Image.composite(Image.new("RGB", (w, h), (0x2A, 0x3F, 0x7A)), base, glow)
 
 
 def soft_blur(mask: Image.Image, radius: float) -> Image.Image:
@@ -254,9 +255,9 @@ def compose(slide: Slide, w: int, h: int, kind: str, bezel: bool) -> Image.Image
 
 
 def brand_logo(height: int) -> Image.Image:
-    """Açılış katmanlarını (EMU + yay + Gider) üst üste koyup tek logo yapar."""
+    """Açılış katmanlarını (EMU + yay + para + Gider) üst üste koyup tek logo yapar."""
     layers = [Image.open(os.path.join(BRAND, "splash", f"{n}.webp")).convert("RGBA")
-              for n in ("arc", "emu", "gider")]
+              for n in ("arc", "emu", "para", "gider")]
     logo = Image.new("RGBA", layers[0].size, (0, 0, 0, 0))
     for layer in layers:
         logo = Image.alpha_composite(logo, layer)
@@ -295,6 +296,8 @@ TARGETS = [
     # (klasör, mağaza, önek, genişlik, yükseklik, ekran türü, çerçeve, not)
     ("appstore/iphone_6.9", "App Store", "emugider_appstore_tr", 1290, 2796, "phone", True,
      "iPhone 6.9\" (1290x2796)"),
+    ("appstore/iphone_6.3", "App Store", "emugider_appstore_iphone63_tr", 1206, 2622, "phone",
+     True, "iPhone 6.3\" (1206x2622)"),
     ("appstore/iphone_6.5", "App Store", "emugider_appstore_iphone65_tr", 1284, 2778, "phone",
      True, "iPhone 6.5\" (1284x2778)"),
     ("appstore/ipad_13", "App Store", "emugider_appstore_ipad13_tr", 2064, 2752, "tablet", True,
