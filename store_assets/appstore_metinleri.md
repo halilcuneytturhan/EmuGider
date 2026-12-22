@@ -27,6 +27,9 @@ NELER VAR
 • Sık harcamalar: sık yazdıkların tek dokunuşla eklenir
 • Takvim: her günün altında o gün ne kadar harcadığın yazar
 • Ayın toplamı ve en çok harcadığın 5 kalem
+• Kategoriler: harcamalar kendiliğinden ayrılır, ayın dağılımı grafikte
+• Aylık bütçe: ne kadar kaldığını ve günde ne harcayabileceğini gör
+• Açık ve koyu görünüm
 • Unuttuğun günleri geçmiş tarihe ekleme
 • Aylık ya da tüm zamanlar raporu: PDF veya Word
 • CSV ile yedekleme ve yedekten geri yükleme
@@ -38,6 +41,13 @@ hiçbir sunucuya gönderilmez. Reklam, analitik ve izleme yoktur.
 
 EmuGider kişisel kayıt aracıdır; banka hesabına bağlanmaz, ödeme yapmaz ve
 finansal tavsiye vermez.
+
+**Bu sürümdeki yenilikler (1.2.0):**
+• Kategoriler: harcamaların kendiliğinden ayrılır, ayın dağılımını grafikte görürsün
+• Aylık bütçe: ne kadar kaldığını ve günde ne harcayabileceğini gör
+• Koyu görünüm: Ayarlar > Görünüm
+• Uygulama simgesine basılı tutup "Harcama ekle" ile hızlı giriş
+• Yeni logo, yeni renkler, daha büyük yazılar ve daha sade ekranlar
 
 ## English
 
@@ -58,8 +68,8 @@ olduğundan EN sayfasının açıklamasında "The app interface is in Turkish." 
 | Yaş derecelendirme | Tüm sorular "Hayır/Yok" → 4+ |
 | Fiyat | Ücretsiz, tüm ülkeler |
 | App Privacy | "Data Not Collected" (Veri toplanmıyor) |
-| Gizlilik politikası URL | https://halilcuneytturhan.github.io/gidertakip/legal/gizlilik.html |
-| Destek URL | https://halilcuneytturhan.github.io/gidertakip/legal/index.html |
+| Gizlilik politikası URL | https://halilcuneytturhan.github.io/EmuGider/legal/gizlilik.html |
+| Destek URL | https://halilcuneytturhan.github.io/EmuGider/legal/index.html |
 | Telif hakkı | 2026 Emrullah Memduhoğlu |
 | Oturum açma gerekli mi (App Review) | Hayır |
 

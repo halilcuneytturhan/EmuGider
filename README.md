@@ -107,7 +107,7 @@ python3 tool/legal/build_legal_pages.py \
 
 `docs/legal/` klasörü GitHub Pages ile yayınlanabilir (Settings → Pages →
 Branch: main, /docs). Gizlilik adresi:
-`https://<kullanıcı>.github.io/gidertakip/legal/gizlilik.html`.
+`https://<kullanıcı>.github.io/EmuGider/legal/gizlilik.html`.
 
 Mağaza derlemesinde uygulama içi metinlerdeki ad ve e-posta için:
 

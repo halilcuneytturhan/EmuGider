@@ -65,8 +65,8 @@ Bilgi gelince yapılacaklar:
 
 ### 2.2 GitHub Pages
 
-Gizlilik adresi: https://halilcuneytturhan.github.io/gidertakip/legal/gizlilik.html
-Destek adresi: https://halilcuneytturhan.github.io/gidertakip/legal/index.html
+Gizlilik adresi: https://halilcuneytturhan.github.io/EmuGider/legal/gizlilik.html
+Destek adresi: https://halilcuneytturhan.github.io/EmuGider/legal/index.html
 
 Açılmıyorsa: GitHub → depo → Settings → Pages → Source: "Deploy from a branch"
 → Branch: `main`, klasör: `/docs` → Save. Birkaç dakika içinde yayına girer.

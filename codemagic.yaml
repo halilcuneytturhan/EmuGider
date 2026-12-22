@@ -1,6 +1,6 @@
 # EmuGider iOS derlemesi (Codemagic).
 # Kodu Codemagic'in Mac'inde derler, imzalar ve TestFlight'a yükler.
-# Elle başlatılır: Codemagic > gidertakip > Start new build > ios-testflight.
+# Elle başlatılır: Codemagic > EmuGider > Start new build > ios-testflight.
 #
 # İmzalama EmuFit ve EmuEzan ile aynı yoldan yapılır: Apple hesabında zaten
 # bir dağıtım sertifikası var ve yenisine izin verilmiyor (409). Bu sertifika
