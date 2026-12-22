@@ -132,6 +132,54 @@ def render_word(text: str, canvas: tuple[int, int], box, path_out: str) -> None:
     save_webp(np.dstack([rgb, alpha * 255]), path_out)
 
 
+# EmuAstro'daki "— A S T R O —" düzeni: geniş aralıklı büyük harfler (Figtree
+# ExtraBold, krem), iki yanda uçlara doğru silinen ince altın çizgiler.
+WORD_FONT = os.path.join(ROOT, "tool", "brand", "fonts", "Figtree-800.ttf")
+WORD_CREAM = (0xF8, 0xE9, 0xD4)
+WORD_GOLD = (0xE2, 0xA9, 0x3A)
+
+
+def render_spaced_word(text: str, path_out: str) -> None:
+    """[text]'i EMU harflerinin altına aralıklı, çizgili yazar (720 tuval)."""
+    emu = load(os.path.join(OUT, "emu.webp"))
+    ys, xs = np.nonzero(emu[..., 3] > 128)
+    left, right, emu_bottom = xs.min(), xs.max(), ys.max()
+    emu_w = right - left
+    scale = 4
+    W, H = emu.shape[1] * scale, emu.shape[0] * scale
+    cap = emu_w * 0.092 * scale          # büyük harf yüksekliği
+    top = (emu_bottom + emu_w * 0.085) * scale
+    font = ImageFont.truetype(WORD_FONT, 100)
+    l, t, r, b = font.getbbox("E")
+    font = ImageFont.truetype(WORD_FONT, int(100 * cap / (b - t)))
+    _, et, _, eb = font.getbbox("E")
+    spacing = cap * 0.62
+    widths = [font.getbbox(ch)[2] - font.getbbox(ch)[0] for ch in text]
+    letters_w = sum(widths) + spacing * (len(text) - 1)
+    gap, rule = cap * 0.75, emu_w * 0.15 * scale
+    x0 = (left + right) / 2 * scale - letters_w / 2
+
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+    x = x0
+    for ch, w in zip(text, widths):
+        draw.text((x - font.getbbox(ch)[0], top - et), ch, font=font,
+                  fill=(*WORD_CREAM, 255))
+        x += w + spacing
+    mid = top + cap / 2
+    thick = max(scale, cap * 0.05)
+    for side in (-1, 1):
+        start = x0 - gap if side < 0 else x0 + letters_w + gap
+        for i in range(int(rule)):
+            a = int(255 * (1 - i / rule) ** 1.2)
+            px = start + side * i
+            draw.line([(px, mid - thick / 2), (px, mid + thick / 2)],
+                      fill=(*WORD_GOLD, a))
+    img = img.resize(emu.shape[1::-1], Image.LANCZOS)
+    arr = np.asarray(img).astype(np.float32)
+    save_webp(arr, path_out)
+
+
 def emboss(mask: Image.Image, path_out: str, blur: float = 5) -> None:
     """Saydam maskeyi render_word'deki gibi altın kabartmaya çevirir."""
     m = np.asarray(mask).astype(np.float32) / 255
@@ -349,7 +397,18 @@ def write_launch_image() -> None:
             os.path.join(folder, f"LaunchImage{suffix}.png"), optimize=True)
 
 
+def main_word_only() -> None:
+    """Yalnız alt yazıyı (GİDER) yeniden çizer, ikon ve iOS açılışını günceller.
+    Kaynak katmanlar (../emuboykot-main) gerekmez."""
+    render_spaced_word("GİDER", os.path.join(OUT, "gider.webp"))
+    write_launch_image()
+    write_icons()
+
+
 def main() -> None:
+    if "--word-only" in sys.argv:
+        main_word_only()
+        return
     sibling = (sys.argv[1] if len(sys.argv) > 1
                else os.path.join(ROOT, "..", "emuboykot-main"))
     source = os.path.join(sibling, "assets", "images", "brand", "splash")
@@ -357,13 +416,12 @@ def main() -> None:
     neutralize_red(os.path.join(source, "emu.webp"), os.path.join(OUT, "emu.webp"))
     recolor_arc(os.path.join(source, "arc.webp"), os.path.join(OUT, "arc.webp"))
     canvas = Image.open(os.path.join(source, "emu.webp")).size
-    render_word("Gider", canvas, word_box(os.path.join(source, "boykot.webp")),
-                os.path.join(OUT, "gider.webp"))
-    for name in ("emu", "arc", "gider"):
+    for name in ("emu", "arc"):
         fit_layer(os.path.join(OUT, f"{name}.webp"))
     render_coin(os.path.join(OUT, "arc.webp"), os.path.join(OUT, "para.webp"))
     write_arc_path(os.path.join(sibling, "lib", "features", "splash",
                                 "logo_arc_path.g.dart"))
+    render_spaced_word("GİDER", os.path.join(OUT, "gider.webp"))
     write_launch_image()
     write_icons()
 

@@ -70,6 +70,14 @@ Son güncelleme: 13 Aralık 2026. Yeni oturumda önce bunu okuyun.
     grafiği, 4. görsel "Bütçen kontrol altında". iPhone 6.3" seti artık betikte
     (`TARGETS`). Play öne çıkan görselinde ₺'li logo. App Store Connect / Play'e YÜKLENMEDİ.
 
+13. **22.12.2026 — Logo yazısı EmuAstro düzenine geçti:** kalın "Gider" yerine EmuAstro'daki
+    "— A S T R O —" gibi aralıklı **"— G İ D E R —"** (Figtree ExtraBold, krem `#F8E9D4`, iki yanda
+    silinen altın çizgiler). Lacivert zemin, altın yay ve ₺ parası aynı kaldı. Üretim:
+    `python tool/brand/build_intro_layers.py --word-only` (kaynak katman gerekmez; font
+    `tool/brand/fonts/`). Yenilenenler: `splash/gider.webp`, iOS/Android ikonları, iOS LaunchImage,
+    Play simgesi + öne çıkan görsel. Açılıştaki yükleme çubuğu yeşilden altın→kreme döndü.
+    Cihazda (TestFlight) henüz bakılmadı.
+
 ## >>> KALDIĞIMIZ YER (13.12.2026) <<<
 1. **Uygulama içi renkler hâlâ yeşil** (`lib/app/theme/app_palette.dart`: `green`, `greenDeep`,
    `greenSoft`; açık + koyu palet). Kullanıcıya lacivert-altına çevirelim mi diye soruldu,

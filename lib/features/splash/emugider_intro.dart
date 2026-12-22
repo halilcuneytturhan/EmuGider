@@ -50,7 +50,8 @@ double introLogoWidth(Size screen) => (screen.width * 0.66).clamp(190, 290);
 
 /// EMU ailesinin açılış dili (EmuFit, EmuMini, EmuEzan, EmuBoykot ile aynı
 /// sıra): koyu zeminde önce "EMU" harfleri soldan sağa belirir, ardından
-/// altın yay çizilir, tepesinde ₺ parası belirir, en son "Gider" yükselerek gelir. Altında EmuEzan'daki
+/// altın yay çizilir, tepesinde ₺ parası belirir, en son EmuAstro'daki gibi
+/// aralıklı "— G İ D E R —" yazısı yükselerek gelir. Altında EmuEzan'daki
 /// gibi ince bir yükleme çubuğu dolar. Bitince [child] yumuşak geçişle
 /// görünür. Hareket azaltma açıksa logo durağan gösterilir.
 ///
@@ -325,7 +326,7 @@ class _ProgressBar extends AnimatedWidget {
                 child: const DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [Color(0xFF148C75), Color(0xFF8CE6CF)],
+                      colors: [Color(0xFFE2A93A), Color(0xFFF8E9D4)],
                     ),
                   ),
                 ),
