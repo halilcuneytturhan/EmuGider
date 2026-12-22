@@ -326,7 +326,7 @@ class _ProgressBar extends AnimatedWidget {
                 child: const DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [Color(0xFFE2A93A), Color(0xFFF8E9D4)],
+                      colors: [Color(0xFF148C75), Color(0xFF8CE6CF)],
                     ),
                   ),
                 ),

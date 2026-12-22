@@ -133,9 +133,9 @@ def render_word(text: str, canvas: tuple[int, int], box, path_out: str) -> None:
 
 
 # EmuAstro'daki "— A S T R O —" düzeni: geniş aralıklı büyük harfler (Figtree
-# ExtraBold, krem), iki yanda uçlara doğru silinen ince altın çizgiler.
+# ExtraBold), iki yanda uçlara doğru silinen ince altın çizgiler.
 WORD_FONT = os.path.join(ROOT, "tool", "brand", "fonts", "Figtree-800.ttf")
-WORD_CREAM = (0xF8, 0xE9, 0xD4)
+# Harfler eski "Gider" yazısıyla aynı altın tonlarında (üstten açık, alta koyu).
 WORD_GOLD = (0xE2, 0xA9, 0x3A)
 
 
@@ -164,7 +164,7 @@ def render_spaced_word(text: str, path_out: str) -> None:
     x = x0
     for ch, w in zip(text, widths):
         draw.text((x - font.getbbox(ch)[0], top - et), ch, font=font,
-                  fill=(*WORD_CREAM, 255))
+                  fill=(255, 255, 255, 255))
         x += w + spacing
     mid = top + cap / 2
     thick = max(scale, cap * 0.05)
@@ -175,9 +175,16 @@ def render_spaced_word(text: str, path_out: str) -> None:
             px = start + side * i
             draw.line([(px, mid - thick / 2), (px, mid + thick / 2)],
                       fill=(*WORD_GOLD, a))
-    img = img.resize(emu.shape[1::-1], Image.LANCZOS)
     arr = np.asarray(img).astype(np.float32)
-    save_webp(arr, path_out)
+    letters = (arr[..., 0] > 250) & (arr[..., 2] > 250)
+    yy = (np.arange(H, dtype=np.float32)[:, None] - top) / cap
+    ramp = green_ramp(np.clip(1.05 - yy * 0.55, 0, 1))
+    arr[..., :3] = np.where(letters[..., None],
+                            np.broadcast_to(ramp, arr[..., :3].shape),
+                            arr[..., :3])
+    img = Image.fromarray(arr.clip(0, 255).astype(np.uint8), "RGBA")
+    img = img.resize(emu.shape[1::-1], Image.LANCZOS)
+    save_webp(np.asarray(img).astype(np.float32), path_out)
 
 
 def emboss(mask: Image.Image, path_out: str, blur: float = 5) -> None:
