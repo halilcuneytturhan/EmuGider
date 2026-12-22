@@ -93,7 +93,9 @@ Son güncelleme: 13 Aralık 2026. Yeni oturumda önce bunu okuyun.
     Renk: zemin banknot yeşili `#0E3B2C`, EMU kâğıt para beyazı, yay altın, yazı krem.
     Üretim: `python tool/brand/build_astro_style.py ../emuastro` (eski `build_intro_layers.py`
     ve `logo_arc_path.g.dart` silindi). Katmanlar `assets/images/brand/splash/{emu,arc,gider}.png`.
-    Açılış animasyonu EmuAstro'yla aynı (1,5 sn: EMU → yay soldan sağa → GİDER, altın→krem çubuk).
+    Açılış animasyonu EmuAstro'yla aynı (1,5 sn: EMU → yay soldan sağa → GİDER, altın→krem çubuk);
+    arkada EmuAstro'daki zodyak çarkının para sürümü (`_CoinRingPainter`: soluk altın çark, burç
+    yerine ₺ $ € £ ¥ ₹ ₩, yanıp sönen küçük ışıltılar).
     Uygulama içi palet banknot yeşili (açık `#145A42`, koyu zemin `#0A1F18`, vurgu `#247454`);
     PDF, bildirim, mağaza görselleri de yeşil. Madde 14'teki lacivert-altın GEÇERSİZ.
 
