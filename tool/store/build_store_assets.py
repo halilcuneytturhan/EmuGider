@@ -33,15 +33,15 @@ ICON_1024 = os.path.join(
 )
 
 # Renkler: ikon/açılış zemini ve uygulama yeşilleri (lib/app/theme/app_palette.dart).
-BG_TOP = (0x07, 0x0F, 0x26)      # ikon zemini (gece laciverti)
-BG_BOTTOM = (0x10, 0x1E, 0x45)
-GLOW = (0xE0, 0xA8, 0x2E)        # açılış yayının orta altını
-MINT = (0xFF, 0xD8, 0x6A)        # açılış yayının parlak altını (vurgu)
+BG_TOP = (0x0E, 0x3B, 0x2C)      # ikon zemini (banknot yeşili)
+BG_BOTTOM = (0x14, 0x4E, 0x3A)
+GLOW = (0xE2, 0xA9, 0x3A)        # logodaki yayın altını
+MINT = (0xF2, 0xD3, 0x8A)        # açık altın (vurgu)
 WHITE = (0xFF, 0xFF, 0xFF)
-SUB = (0xD9, 0xDF, 0xF0)
+SUB = (0xDC, 0xEB, 0xE3)
 NOTE = (0xE6, 0xC2, 0x6E)
 BEZEL = (0x0B, 0x10, 0x1C)
-BEZEL_EDGE = (0x3A, 0x45, 0x66)
+BEZEL_EDGE = (0x3A, 0x55, 0x4A)
 
 
 def font(weight: str, size: int) -> ImageFont.FreeTypeFont:
@@ -109,7 +109,7 @@ SAMPLE_NOTE = "Ekrandaki harcamalar örnektir"
 # ---------------------------------------------------------------- yardımcılar
 
 def gradient(w: int, h: int) -> Image.Image:
-    """Dikey lacivert geçiş + üstte yumuşak ışık."""
+    """Dikey yeşil geçiş + üstte yumuşak ışık."""
     col = Image.new("RGB", (1, h))
     for y in range(h):
         t = y / max(1, h - 1)
@@ -255,9 +255,9 @@ def compose(slide: Slide, w: int, h: int, kind: str, bezel: bool) -> Image.Image
 
 
 def brand_logo(height: int) -> Image.Image:
-    """Açılış katmanlarını (EMU + yay + para + Gider) üst üste koyup tek logo yapar."""
-    layers = [Image.open(os.path.join(BRAND, "splash", f"{n}.webp")).convert("RGBA")
-              for n in ("arc", "emu", "para", "gider")]
+    """Açılış katmanlarını (EMU + yay + GİDER) üst üste koyup tek logo yapar."""
+    layers = [Image.open(os.path.join(BRAND, "splash", f"{n}.png")).convert("RGBA")
+              for n in ("arc", "emu", "gider")]
     logo = Image.new("RGBA", layers[0].size, (0, 0, 0, 0))
     for layer in layers:
         logo = Image.alpha_composite(logo, layer)

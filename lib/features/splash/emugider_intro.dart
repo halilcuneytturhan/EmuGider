@@ -3,15 +3,20 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'logo_arc_path.g.dart';
 
-/// Açılış logosunun katmanları (tool/brand/build_intro_layers.py üretir).
+/// Açılış ve ikon zemini: banknot yeşili (native açılışla aynı).
+const Color logoSplashBackground = Color(0xFF0E3B2C);
+
+/// Logo katmanlarının tuval oranı (900x897, EmuAstro ile aynı).
+const double logoCanvasAspectRatio = 900 / 897;
+
+/// Açılış logosunun katmanları (tool/brand/build_astro_style.py üretir).
+/// Tasarım EmuAstro'yla aynı: EMU, altın yay, altta "— G İ D E R —".
 abstract final class LogoLayers {
-  static const String emu = 'assets/images/brand/splash/emu.webp';
-  static const String arc = 'assets/images/brand/splash/arc.webp';
-  static const String para = 'assets/images/brand/splash/para.webp';
-  static const String gider = 'assets/images/brand/splash/gider.webp';
-  static const List<String> all = [emu, arc, para, gider];
+  static const String emu = 'assets/images/brand/splash/emu.png';
+  static const String arc = 'assets/images/brand/splash/arc.png';
+  static const String gider = 'assets/images/brand/splash/gider.png';
+  static const List<String> all = [emu, arc, gider];
 }
 
 /// Üç boyutlu "EMU Gider" logosu (durağan).
@@ -46,11 +51,11 @@ Widget _layer(String asset) => Image.asset(
 );
 
 /// Açılış ekranının logo genişliği.
-double introLogoWidth(Size screen) => (screen.width * 0.66).clamp(190, 290);
+double introLogoWidth(Size screen) =>
+    (screen.shortestSide * 0.52).clamp(150.0, 260.0);
 
-/// EMU ailesinin açılış dili (EmuFit, EmuMini, EmuEzan, EmuBoykot ile aynı
-/// sıra): koyu zeminde önce "EMU" harfleri soldan sağa belirir, ardından
-/// altın yay çizilir, tepesinde ₺ parası belirir, en son EmuAstro'daki gibi
+/// EMU ailesinin açılış dili (EmuAstro ile aynı tasarım, banknot yeşili):
+/// önce "EMU" harfleri belirir, ardından altın yay soldan sağa çizilir, en son
 /// aralıklı "— G İ D E R —" yazısı yükselerek gelir. Altında EmuEzan'daki
 /// gibi ince bir yükleme çubuğu dolar. Bitince [child] yumuşak geçişle
 /// görünür. Hareket azaltma açıksa logo durağan gösterilir.
@@ -61,7 +66,7 @@ class EmuGiderIntro extends StatefulWidget {
 
   final Widget child;
 
-  static const Duration animationDuration = Duration(milliseconds: 2600);
+  static const Duration animationDuration = Duration(milliseconds: 1500);
   static const Duration holdDuration = Duration(milliseconds: 250);
   static const Duration fadeDuration = Duration(milliseconds: 300);
 
@@ -177,11 +182,11 @@ class _AnimatedLogo extends AnimatedWidget {
 
   final double width;
 
-  // Zaman çizelgesi (0..1): EMU yazısı, yay, Gider.
-  static const _emu = Interval(0.04, 0.42, curve: Curves.easeOutCubic);
-  static const _arc = Interval(0.38, 0.78, curve: Curves.easeInOutCubic);
-  static const _word = Interval(0.72, 0.96, curve: Curves.easeOutBack);
-  static const _wordFade = Interval(0.72, 0.9, curve: Curves.easeOut);
+  // EmuAstro ile aynı sıra: EMU belirir, yay soldan sağa çizilir, en son
+  // "— G İ D E R —" hafifçe yükselerek gelir.
+  static const _emu = Interval(0, 0.32, curve: Curves.easeOutCubic);
+  static const _arc = Interval(0.26, 0.66, curve: Curves.easeInOutCubic);
+  static const _word = Interval(0.6, 0.84, curve: Curves.easeOutCubic);
 
   @override
   Widget build(BuildContext context) {
@@ -189,7 +194,6 @@ class _AnimatedLogo extends AnimatedWidget {
     final emu = _emu.transform(t);
     final arc = _arc.transform(t);
     final word = _word.transform(t);
-    final wordFade = _wordFade.transform(t);
 
     return Semantics(
       label: 'EmuGider',
@@ -201,51 +205,21 @@ class _AnimatedLogo extends AnimatedWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            // EMU: soldan sağa yumuşak kenarlı açılma.
-            if (emu > 0)
-              Opacity(
-                opacity: (0.35 + emu * 0.65).clamp(0, 1),
-                child: ShaderMask(
-                  blendMode: BlendMode.dstIn,
-                  shaderCallback: (rect) => LinearGradient(
-                    colors: const [Colors.white, Colors.transparent],
-                    stops: [
-                      (emu * 1.25 - 0.25).clamp(0.0, 1.0),
-                      (emu * 1.25).clamp(0.0, 1.0),
-                    ],
-                  ).createShader(rect),
-                  child: _layer(LogoLayers.emu),
-                ),
+            Opacity(
+              opacity: emu,
+              child: Transform.scale(
+                scale: 0.94 + 0.06 * emu,
+                child: _layer(LogoLayers.emu),
               ),
-            // Yay: orta çizgisi boyunca kalemle çiziliyormuş gibi.
-            if (arc > 0)
-              ClipPath(
-                clipper: _ArcRevealClipper(arc),
-                child: _layer(LogoLayers.arc),
+            ),
+            ClipRect(clipper: _Wipe(arc), child: _layer(LogoLayers.arc)),
+            Opacity(
+              opacity: word,
+              child: Transform.translate(
+                offset: Offset(0, width * 0.04 * (1 - word)),
+                child: _layer(LogoLayers.gider),
               ),
-            // Para: yay bitince tepesinde büyüyerek belirir.
-            if (wordFade > 0)
-              Opacity(
-                opacity: wordFade,
-                child: Transform.scale(
-                  scale: 0.6 + 0.4 * word,
-                  alignment: const Alignment(0, -0.78),
-                  child: _layer(LogoLayers.para),
-                ),
-              ),
-            // Gider: hafifçe yükselerek belirir.
-            if (wordFade > 0)
-              Opacity(
-                opacity: wordFade,
-                child: Transform.translate(
-                  offset: Offset(0, (1 - word) * width * 0.035),
-                  child: Transform.scale(
-                    scale: 0.94 + 0.06 * word,
-                    alignment: const Alignment(0, 0.75),
-                    child: _layer(LogoLayers.gider),
-                  ),
-                ),
-              ),
+            ),
           ],
         ),
       ),
@@ -253,42 +227,18 @@ class _AnimatedLogo extends AnimatedWidget {
   }
 }
 
-/// Yayın orta çizgisi boyunca [progress] kadar ilerlemiş kalın bir kalem
-/// izi. Gölgeyi de kapsaması için iz, yay kalınlığından geniştir.
-class _ArcRevealClipper extends CustomClipper<Path> {
-  const _ArcRevealClipper(this.progress);
+/// Yayı soldan sağa açar.
+class _Wipe extends CustomClipper<Rect> {
+  const _Wipe(this.t);
 
-  final double progress;
-
-  @override
-  Path getClip(Size size) {
-    if (progress >= 1) return Path()..addRect(Offset.zero & size);
-    final points = logoArcCenterline;
-    final radius = logoArcStrokeRadius * size.width * 2.6;
-    final path = Path();
-    final end = progress * (points.length - 1);
-    void dot(Offset p) => path.addOval(
-      Rect.fromCircle(
-        center: Offset(p.dx * size.width, p.dy * size.height),
-        radius: radius,
-      ),
-    );
-    for (var i = 0; i <= end.floor(); i++) {
-      dot(points[i]);
-      if (i + 1 < points.length) {
-        // Noktalar arasında boşluk kalmasın.
-        dot(Offset.lerp(points[i], points[i + 1], 0.5)!);
-      }
-    }
-    final i = end.floor();
-    if (i + 1 < points.length) {
-      dot(Offset.lerp(points[i], points[i + 1], end - i)!);
-    }
-    return path;
-  }
+  final double t;
 
   @override
-  bool shouldReclip(_ArcRevealClipper old) => old.progress != progress;
+  Rect getClip(Size size) =>
+      Rect.fromLTWH(0, 0, size.width * t, size.height);
+
+  @override
+  bool shouldReclip(_Wipe old) => old.t != t;
 }
 
 /// İnce yükleme çubuğu (EmuEzan ile aynı): animasyonla dolar, açılış
@@ -326,7 +276,7 @@ class _ProgressBar extends AnimatedWidget {
                 child: const DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [Color(0xFFE0A82E), Color(0xFFFFE69A)],
+                      colors: [Color(0xFFE2A93A), Color(0xFFF8E9D4)],
                     ),
                   ),
                 ),

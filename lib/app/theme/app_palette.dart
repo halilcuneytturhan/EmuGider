@@ -32,7 +32,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color border;
   final Color shadow;
 
-  // Ana vurgu (adı eski yeşil sürümden kaldı): açıkta lacivert, koyuda altın
+  // Ana vurgu: banknot yeşili
   final Color green;
   final Color greenDeep;
   final Color greenSoft;
@@ -48,42 +48,42 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color textTertiary;
 
   static const AppPalette light = AppPalette(
-    background: Color(0xFFF4F5F9),
+    background: Color(0xFFF5F6F3),
     surface: Color(0xFFFFFFFF),
     surfaceGlass: Color(0xE6FFFFFF),
-    fieldFill: Color(0xFFF1F3F8),
-    divider: Color(0xFFE6E9F0),
-    border: Color(0xFFD3D8E3),
-    shadow: Color(0x1F0B1A3E),
-    green: Color(0xFF14285A),
-    greenDeep: Color(0xFF0B1A3E),
-    greenSoft: Color(0xFFE7EBF5),
+    fieldFill: Color(0xFFF2F4F0),
+    divider: Color(0xFFE5E9E4),
+    border: Color(0xFFD2D9D3),
+    shadow: Color(0x1F0E3B2C),
+    green: Color(0xFF145A42),
+    greenDeep: Color(0xFF0E3B2C),
+    greenSoft: Color(0xFFE4EFE9),
     onGreen: Color(0xFFFFFFFF),
     danger: Color(0xFFB4461F),
     dangerSoft: Color(0xFFFBE9E1),
-    textPrimary: Color(0xFF141A2B),
-    textSecondary: Color(0xFF555C6E),
-    textTertiary: Color(0xFF8A90A0),
+    textPrimary: Color(0xFF16201C),
+    textSecondary: Color(0xFF56605B),
+    textTertiary: Color(0xFF8A928D),
   );
 
-  /// Koyu palet: logonun gece laciverti zemin, vurgu logodaki altın.
+  /// Koyu palet: logonun banknot yeşili zemine yakın, vurgu mat yeşil.
   static const AppPalette dark = AppPalette(
-    background: Color(0xFF070F26),
-    surface: Color(0xFF101A36),
-    surfaceGlass: Color(0xE6101A36),
-    fieldFill: Color(0xFF16223F),
-    divider: Color(0xFF1C2849),
-    border: Color(0xFF2A3858),
+    background: Color(0xFF0A1F18),
+    surface: Color(0xFF122A22),
+    surfaceGlass: Color(0xE6122A22),
+    fieldFill: Color(0xFF17332A),
+    divider: Color(0xFF1D3A30),
+    border: Color(0xFF2C4A3F),
     shadow: Color(0x66000000),
-    green: Color(0xFFE0A82E),
-    greenDeep: Color(0xFFF0C25A),
-    greenSoft: Color(0xFF2A2512),
-    onGreen: Color(0xFF0B1A3E),
+    green: Color(0xFF247454),
+    greenDeep: Color(0xFF9CCDB6),
+    greenSoft: Color(0xFF173A2E),
+    onGreen: Color(0xFFFFFFFF),
     danger: Color(0xFFE07A55),
     dangerSoft: Color(0xFF3A2219),
-    textPrimary: Color(0xFFEEF0F6),
-    textSecondary: Color(0xFFA9B0C2),
-    textTertiary: Color(0xFF7B8399),
+    textPrimary: Color(0xFFEEF2EF),
+    textSecondary: Color(0xFFA8B5AE),
+    textTertiary: Color(0xFF7C8A83),
   );
 
   @override

@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('paletler logoyla uyumlu: açıkta lacivert, koyuda altın', () {
-    expect(AppPalette.light.green, const Color(0xFF14285A));
-    expect(AppPalette.dark.background, const Color(0xFF070F26));
-    expect(AppPalette.dark.green, const Color(0xFFE0A82E));
+  test('paletler logoyla uyumlu: banknot yeşili', () {
+    expect(AppPalette.light.green, const Color(0xFF145A42));
+    expect(AppPalette.light.greenDeep, const Color(0xFF0E3B2C));
+    expect(AppPalette.dark.green, const Color(0xFF247454));
   });
 
   test('vurgu üstündeki yazı her iki temada okunur', () {

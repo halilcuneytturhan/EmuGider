@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../features/splash/emugider_intro.dart';
-import '../features/splash/logo_arc_path.g.dart';
 import 'app_scope.dart';
 import 'app_state.dart';
 import 'navigation/main_shell.dart';

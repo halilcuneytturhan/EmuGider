@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- tool/brand/build_intro_layers.py ile üretilir. -->
+<!-- tool/brand/build_astro_style.py ile üretilir. -->
 <resources>
-    <color name="ic_launcher_background">#FF070F26</color>
-    <color name="splash_background">#FF070F26</color>
+    <color name="ic_launcher_background">#FF0E3B2C</color>
+    <color name="splash_background">#FF0E3B2C</color>
 </resources>
