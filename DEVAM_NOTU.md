@@ -1,14 +1,14 @@
 # EmuGider devam notu
 
-Son güncelleme: 22 Aralık 2026. Yeni oturumda önce bunu okuyun.
+Son güncelleme: 23 Aralık 2026. Yeni oturumda önce bunu okuyun.
 
 > **Doğru klasör:** `C:\Users\cavus\Desktop\Emu Technologies\EmuGider` (git deposu, GitHub ile eşli).
 > Yanındaki `EmuGider-main` 13 Aralık'tan kalma git'siz ESKİ bir kopyadır; orada çalışmayın.
 
 ## Durum
 - Dal: `main` (GitHub: halilcuneytturhan/EmuGider; eski adı gidertakip).
-- App Store'da yayında: 1.0.1. TestFlight'taki son derleme: 1.2.0 (1).
-- 1.2.0 (1) **22.12.2026 20:17'de Apple incelemesine gönderildi** (Waiting for Review). Yayın elle.
+- App Store'da yayında: **1.2.0 (1)**, 23.12.2026 00:42'den beri (TR ve ABD mağaza kaydında doğrulandı).
+  TestFlight'taki son derleme de 1.2.0 (1).
 - Android: Play Console'a henüz bir şey yüklenmedi.
 
 ## Yapılanlar
@@ -99,8 +99,8 @@ Son güncelleme: 22 Aralık 2026. Yeni oturumda önce bunu okuyun.
     PDF, bildirim, mağaza görselleri de yeşil. Madde 14'teki lacivert-altın GEÇERSİZ.
 
 16. **22.12.2026 — 1.2.0 hazırlığı:** `pubspec.yaml` 1.2.0+1. Depo adı değişince GitHub Pages adresi
-    de değişti: `/gidertakip/legal/…` artık 404, doğrusu `/EmuGider/legal/…`. Yayındaki 1.0.1
-    hâlâ eski (kırık) gizlilik/destek adresini gösterir; 1.2.0 yayınlanınca düzelir.
+    de değişti: `/gidertakip/legal/…` artık 404, doğrusu `/EmuGider/legal/…`. Doğru adresler
+    1.2.0 ile yayına girdi.
     App Store Connect 1.2.0 taslağına yazılanlar: açıklama, "What's New", destek ve gizlilik
     adresleri, yeni yeşil görseller (iPhone 6.3" ve iPad 13", 8'er). 66 test geçiyor.
 
@@ -110,16 +110,17 @@ Son güncelleme: 22 Aralık 2026. Yeni oturumda önce bunu okuyun.
     Google Play seti de üretildi, yüklenmedi. Görselleri değiştirmek için 20:06'daki ilk gönderim geri
     çekildi; App Store Connect'teki "Developer Rejected / Removed" bundandır, Apple'ın reddi değil.
 
-## >>> KALDIĞIMIZ YER (22.12.2026) <<<
-1. **iOS 1.2.0 (1) alındı** (yeni Codemagic hesabı, commit 710e235), TestFlight'ta iç test grubu
-   `emugroup`ta ve App Store Connect'te 1.2.0 taslağına bağlı. "EmuGider App Store" profili kullanıcı
+18. **23.12.2026 — 1.2.0 yayında:** Apple 00:41'de onayladı (ret yok), 00:42'de hesaptan yayına alındı.
+
+## >>> KALDIĞIMIZ YER (23.12.2026) <<<
+1. **iOS 1.2.0 (1) yayında** (yeni Codemagic hesabı, commit 710e235). "EmuGider App Store" profili kullanıcı
    onayıyla yeni sertifikaya (15.12.2027) geçirildi; eski Codemagic hesabından artık derlenemez.
    Yeni hesapta build sayacı 1'den başladı: aynı sürümde numara tekrar etmediği sürece sorun olmaz.
-2. **Sıradaki adım:** Apple'ın sonucunu bekle (48 saate kadar). Onaylanırsa App Store Connect'te elle
-   "Release"; reddedilirse App Review'daki mesajı oku. İnceleme notunda "ekran kaydı ekli" yazıyor ama
-   sayfada ekli dosya görülmedi; Apple isterse iPhone'dan ekran kaydı gerekir.
-3. Yayına almadan önce telefonda bakılacaklar (denendiği teyit edilmedi): yeni açılış animasyonu, koyu modda kategori/bütçe, 1.0.1'den
-   güncellemede eski harcamaların durması (veritabanı v3→v4), "Harcama ekle" kısayolu.
+2. **Sıradaki adım:** App Store'dan güncelleyip telefonda bakmak (denendiği teyit EDİLMEDİ): 1.0.1'den
+   güncellemede eski harcamaların durması (veritabanı v3→v4), yeni açılış animasyonu, koyu modda
+   kategori/bütçe, "Harcama ekle" kısayolu. Hata çıkarsa 1.2.1.
+3. Sonra: Google Play (görseller hazır, yüklenmedi). Çin mağazası için Apple 31.01.2027'ye kadar ek
+   belge istiyor; hedeflenmiyorsa Çin satıştan kaldırılabilir (karar verilmedi).
 
 ## Önceki durum (09.12.2026)
 - 1.0.1 App Store'da yayında (05.12.2026). Ekran görüntüleri için yeni "iPhone with Dynamic

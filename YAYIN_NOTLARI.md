@@ -19,8 +19,8 @@ Son güncelleme: 26 Kasım 2026. Yeni bir oturumda "devam notlarını oku" denin
 | Codemagic iOS | Tamam: `codemagic.yaml` → `ios-testflight` akışı |
 | İlk TestFlight derlemesi | 1.0.0 (3), 26 Kasım 2026, iç test grubunda |
 | Gizlilik metninde gerçek ad/e-posta | Tamam (30 Kasım 2026): Emrullah Memduhoğlu, m.oglu34@icloud.com |
-| GitHub Pages (gizlilik adresi) | **Kontrol edilecek** (bkz. 2.2) |
-| App Store'a inceleme gönderimi | **Yapılmadı** |
+| GitHub Pages (gizlilik adresi) | Tamam: açılıyor (23 Aralık 2026) |
+| App Store | Yayında: 1.2.0 (23 Aralık 2026) |
 | Google Play | **Başlanmadı** (bkz. 5) |
 
 ### Sabit bilgiler
