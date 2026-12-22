@@ -68,7 +68,7 @@ class TotalCard extends StatelessWidget {
             Text(
               label,
               style: context.text.small.copyWith(
-                color: context.palette.greenSoft,
+                color: context.palette.onGreen.withValues(alpha: 0.82),
               ),
             ),
             const SizedBox(height: 6),
@@ -81,7 +81,7 @@ class TotalCard extends StatelessWidget {
             Text(
               caption,
               style: context.text.body.copyWith(
-                color: context.palette.greenSoft,
+                color: context.palette.onGreen.withValues(alpha: 0.82),
                 fontWeight: FontWeight.w600,
               ),
             ),

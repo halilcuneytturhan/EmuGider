@@ -18,7 +18,7 @@ void main() {
     await tester.pumpWidget(EmuGiderApp(state: state!));
     await tester.pumpAndSettle();
 
-    expect(find.text('Bugün toplam'), findsOneWidget);
+    expect(find.text('Bugün harcadığın'), findsOneWidget);
     expect(find.text('İlk harcamanı yaz, örneğin: kahve 85'), findsOneWidget);
 
     Future<void> addLine(String text) async {
@@ -36,7 +36,7 @@ void main() {
     expect(find.text('Taksi'), findsOneWidget);
     expect(find.text('Cips'), findsOneWidget);
     expect(find.text('330 TL'), findsOneWidget);
-    expect(find.text('Bugün 2 harcama yazdın.'), findsOneWidget);
+    expect(find.text('2 harcama'), findsOneWidget);
 
     // Tutarsız satır uyarı gösterir, kaydetmez.
     await addLine('kahve');

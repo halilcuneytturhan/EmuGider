@@ -4,9 +4,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('açık palet bugünkü renklerle aynı', () {
-    expect(AppPalette.light.background, const Color(0xFFF6F5F2));
-    expect(AppPalette.light.green, const Color(0xFF0F6B5C));
+  test('paletler logoyla uyumlu: açıkta lacivert, koyuda altın', () {
+    expect(AppPalette.light.green, const Color(0xFF14285A));
+    expect(AppPalette.dark.background, const Color(0xFF070F26));
+    expect(AppPalette.dark.green, const Color(0xFFE0A82E));
+  });
+
+  test('vurgu üstündeki yazı her iki temada okunur', () {
+    for (final p in [AppPalette.light, AppPalette.dark]) {
+      final a = p.green.computeLuminance();
+      final b = p.onGreen.computeLuminance();
+      final ratio = a > b ? (a + 0.05) / (b + 0.05) : (b + 0.05) / (a + 0.05);
+      expect(ratio, greaterThan(4.5));
+    }
   });
 
   test('koyu palet koyu zeminli', () {

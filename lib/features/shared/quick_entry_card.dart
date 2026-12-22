@@ -158,10 +158,10 @@ class _QuickEntryCardState extends State<QuickEntryCard> {
                   onSubmitted: (_) => _submit(),
                   style: context.text.subheading.copyWith(
                     fontWeight: FontWeight.w600,
-                    fontSize: 16,
+                    fontSize: 19,
                   ),
                   decoration: const InputDecoration(
-                    hintText: 'Ne harcadın? örn. taksi 250',
+                    hintText: 'örn. taksi 250',
                     constraints: BoxConstraints(
                       minHeight: AppDimens.fieldHeight,
                     ),
@@ -169,10 +169,13 @@ class _QuickEntryCardState extends State<QuickEntryCard> {
                 ),
               ),
               const SizedBox(width: 8),
-              FilledButton(
-                key: const Key('quickEntryAdd'),
-                onPressed: _busy ? null : _submit,
-                child: const Text('Ekle'),
+              SizedBox(
+                height: AppDimens.fieldHeight,
+                child: FilledButton(
+                  key: const Key('quickEntryAdd'),
+                  onPressed: _busy ? null : _submit,
+                  child: const Text('Ekle'),
+                ),
               ),
             ],
           ),
@@ -207,8 +210,8 @@ class _QuickEntryCardState extends State<QuickEntryCard> {
                       style: IconButton.styleFrom(
                         backgroundColor: context.palette.greenSoft,
                         foregroundColor: context.palette.green,
-                        minimumSize: const Size(40, 40),
-                        maximumSize: const Size(40, 40),
+                        minimumSize: const Size(44, 44),
+                        maximumSize: const Size(44, 44),
                         padding: EdgeInsets.zero,
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
@@ -271,9 +274,9 @@ class _FrequentChip extends StatelessWidget {
           onTap: onTap,
           onLongPress: onLongPress,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 40),
+            constraints: const BoxConstraints(minHeight: 48),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [

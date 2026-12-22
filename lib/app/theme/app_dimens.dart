@@ -2,17 +2,17 @@ import 'package:flutter/material.dart';
 
 /// Ortak boşluk, köşe ve gölge değerleri.
 abstract final class AppDimens {
-  static const double gutter = 16;
+  static const double gutter = 18;
   static const double gap = 12;
   static const double gapLarge = 24;
 
-  static const double radiusHero = 20;
-  static const double radiusCard = 16;
+  static const double radiusHero = 24;
+  static const double radiusCard = 20;
   static const double radiusPill = 26;
   static const double radiusDay = 12;
 
-  static const double minTouch = 48;
-  static const double fieldHeight = 52;
+  static const double minTouch = 56;
+  static const double fieldHeight = 62;
 
   static const BorderRadius heroRadius = BorderRadius.all(
     Radius.circular(radiusHero),

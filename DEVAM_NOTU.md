@@ -78,8 +78,17 @@ Son güncelleme: 13 Aralık 2026. Yeni oturumda önce bunu okuyun.
     Play simgesi + öne çıkan görsel. RENKLER DEĞİŞMEDİ (kullanıcı isteği): yalnız yazının düzeni değişti.
     Cihazda (TestFlight) henüz bakılmadı.
 
+14. **22.12.2026 — Uygulama renkleri logoyla uyumlu + sadeleştirme:** palet yeşilden çıktı
+    (`app_palette.dart`): açık temada lacivert `#14285A`, koyu temada logodaki gece laciverti zemin
+    `#070F26` + altın vurgu `#E0A82E` (altın üstünde lacivert yazı). Alan adları (`green` vb.) eski
+    sürümden kaldı. PDF başlığı ve bildirim rengi lacivert; açılış çubuğu altın. Yazılar büyüdü
+    (`app_text.dart`: tutar 52, başlık 28, gövde 17…), dokunma alanı 56, giriş satırı 62 yükseklik.
+    Özet sadeleşti: başlık "Bugün", kart "Bugün harcadığın / N harcama", "Başka güne ekle",
+    "Bugün eklenenler". Mağaza görselleri yeni görünümle yeniden üretildi (ASC/Play'e yüklenmedi).
+    66 test geçiyor. Bu ortamda Flutter 3.47.8 /opt/fl'ye kurulup testler ve görseller çalıştırıldı.
+
 ## >>> KALDIĞIMIZ YER (13.12.2026) <<<
-1. **Uygulama içi renkler hâlâ yeşil** (`lib/app/theme/app_palette.dart`: `green`, `greenDeep`,
+1. ~~Uygulama içi renkler hâlâ yeşil~~ (22.12'de lacivert-altına geçti, madde 14) (`lib/app/theme/app_palette.dart`: `green`, `greenDeep`,
    `greenSoft`; açık + koyu palet). Kullanıcıya lacivert-altına çevirelim mi diye soruldu,
    cevap bekleniyor. Değişirse mağaza görselleri yeniden üretilmeli
    (`store_assets/README.md`'deki komutlar).

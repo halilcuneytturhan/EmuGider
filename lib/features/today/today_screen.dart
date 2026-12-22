@@ -43,46 +43,33 @@ class _TodayScreenState extends State<TodayScreen> {
             ),
             children: [
               Padding(
-                padding: const EdgeInsets.only(left: 4, bottom: 14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        'Harcamalarını takip et',
-                        style: context.text.screenTitle,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Yazdıkların gün gün listelenir ve toplanır.',
-                      style: context.text.small,
-                    ),
-                  ],
+                padding: const EdgeInsets.only(left: 4, bottom: 16),
+                child: Semantics(
+                  header: true,
+                  child: Text('Bugün', style: context.text.screenTitle),
                 ),
               ),
               TotalCard(
-                label: 'Bugün toplam',
+                label: 'Bugün harcadığın',
                 amount: Money.format(state.todayTotal),
                 caption: count == 0
                     ? 'Henüz harcama yazmadın.'
-                    : 'Bugün $count harcama yazdın.',
+                    : '$count harcama',
               ),
               if (state.budgetKurus != null) ...[
                 const SizedBox(height: 14),
                 const BudgetCard(),
               ],
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               const QuickEntryCard(),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               _PastDayButton(
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const AddPastScreen()),
                 ),
               ),
               SectionTitle(
-                'Eklenenler',
+                'Bugün eklenenler',
                 trailing: IconButton(
                   key: const Key('toggleAdded'),
                   tooltip: _listOpen ? 'Eklenenleri kapat' : 'Eklenenleri aç',
@@ -127,7 +114,7 @@ class _PastDayButton extends StatelessWidget {
         key: const Key('addPastDay'),
         onTap: onPressed,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 52),
+          constraints: const BoxConstraints(minHeight: AppDimens.minTouch),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(
@@ -140,7 +127,7 @@ class _PastDayButton extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'Geçmiş günlere harcama ekle',
+                    'Başka güne ekle',
                     style: context.text.subheading.copyWith(
                       color: context.palette.greenDeep,
                     ),

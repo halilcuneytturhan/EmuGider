@@ -31,7 +31,7 @@ void main() {
       ),
     );
     expect(field.focusNode.hasFocus, isTrue);
-    expect(find.text('Bugün toplam'), findsOneWidget);
+    expect(find.text('Bugün harcadığın'), findsOneWidget);
   });
 
   testWidgets('kısayol: uygulama kapalıyken açılışta da satır odaklanır', (

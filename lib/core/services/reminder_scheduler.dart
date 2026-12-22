@@ -40,7 +40,7 @@ class LocalReminderScheduler implements ReminderScheduler {
       channelDescription: 'O gün harcama yazılmadıysa akşam hatırlatır.',
       importance: Importance.defaultImportance,
       priority: Priority.defaultPriority,
-      color: Color(0xFF0F6B5C),
+      color: Color(0xFF14285A),
     ),
     iOS: DarwinNotificationDetails(),
   );

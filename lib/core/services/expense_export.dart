@@ -37,8 +37,8 @@ abstract final class ExpenseExport {
   static const String brand = 'EmuGider';
   static const String reportName = 'Harcama Raporu';
 
-  static const int _green = 0xFF0F6B5C;
-  static const int _greenSoft = 0xFFE3F0EC;
+  static const int _green = 0xFF14285A;
+  static const int _greenSoft = 0xFFE7EBF5;
   static const int _zebra = 0xFFF6F5F2;
   static const int _text = 0xFF1B1B1A;
   static const int _grey = 0xFF5E5C57;
