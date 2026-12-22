@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 import 'package:emugider/features/splash/emugider_intro.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -14,6 +15,19 @@ void main() {
     tester.view.physicalSize = const Size(390, 844) * 2;
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
+    await tester.runAsync(() async {
+      final nunito = FontLoader('Nunito');
+      for (final w in ['Regular', 'Bold', 'ExtraBold']) {
+        nunito.addFont(
+          Future.value(
+            ByteData.sublistView(
+              File('assets/fonts/Nunito-$w.ttf').readAsBytesSync(),
+            ),
+          ),
+        );
+      }
+      await nunito.load();
+    });
 
     await tester.pumpWidget(
       const RepaintBoundary(

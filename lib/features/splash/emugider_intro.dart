@@ -1,8 +1,8 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-
 
 /// Açılış ve ikon zemini: banknot yeşili (native açılışla aynı).
 const Color logoSplashBackground = Color(0xFF0E3B2C);
@@ -147,23 +147,38 @@ class _EmuGiderIntroState extends State<EmuGiderIntro>
                 ),
                 child: ColoredBox(
                   color: logoSplashBackground,
-                  child: Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _AnimatedLogo(
-                          animation: _controller,
-                          width: introLogoWidth(MediaQuery.sizeOf(context)),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      // Arka plan: EmuAstro'daki çarkın para sürümü.
+                      RepaintBoundary(
+                        child: CustomPaint(
+                          painter: _CoinRingPainter(
+                            _controller,
+                            introLogoWidth(MediaQuery.sizeOf(context)),
+                          ),
                         ),
-                        const SizedBox(height: 28),
-                        _ProgressBar(
-                          animation: _controller,
-                          width:
-                              introLogoWidth(MediaQuery.sizeOf(context)) * 0.5,
-                          done: _finishing,
+                      ),
+                      Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _AnimatedLogo(
+                              animation: _controller,
+                              width: introLogoWidth(MediaQuery.sizeOf(context)),
+                            ),
+                            const SizedBox(height: 28),
+                            _ProgressBar(
+                              animation: _controller,
+                              width:
+                                  introLogoWidth(MediaQuery.sizeOf(context)) *
+                                  0.5,
+                              done: _finishing,
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -227,6 +242,140 @@ class _AnimatedLogo extends AnimatedWidget {
   }
 }
 
+/// Açılış arka planı (EmuAstro'daki zodyak çarkı ve yıldızların para
+/// sürümü): yeşil zeminde yanıp sönen küçük altın ışıltılar ve logonun
+/// arkasında soluk, ince altın çizgili bir çark. Çarkın dilimlerinde burç
+/// simgeleri yerine para birimleri durur. Çark belirirken yavaşça döner;
+/// logonun önüne geçmeyecek kadar silik kalır.
+class _CoinRingPainter extends CustomPainter {
+  _CoinRingPainter(this.t, this.logo) : super(repaint: t);
+
+  final Animation<double> t;
+  final double logo;
+
+  static const _gold = Color(0xFFE2A93A);
+  static const _cream = Color(0xFFF8E9D4);
+  static const _glyphs = [
+    '₺',
+    '\$',
+    '€',
+    '£',
+    '¥',
+    '₹',
+    '₺',
+    '\$',
+    '€',
+    '£',
+    '¥',
+    '₩',
+  ];
+
+  // Sabit tohumlu ışıltılar: her açılışta aynı düzen.
+  static final List<List<double>> _sparks = () {
+    final r = math.Random(7);
+    return List.generate(
+      40,
+      (_) => [
+        r.nextDouble(),
+        r.nextDouble(),
+        0.6 + r.nextDouble() * 1.4,
+        r.nextDouble(),
+        r.nextDouble() < 0.3 ? 1.0 : 0.0, // altın mı
+      ],
+    );
+  }();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final v = t.value;
+    // Logonun ortası (altındaki çubuk için ~16 nokta yukarıda).
+    final c = Offset(size.width / 2, size.height / 2 - 16);
+
+    final sparkIn = Curves.easeOut.transform((v / 0.35).clamp(0.0, 1.0));
+    final paint = Paint();
+    for (final s in _sparks) {
+      final tw =
+          0.35 + 0.65 * (0.5 + 0.5 * math.sin((v * 3 + s[3]) * 2 * math.pi));
+      final p = Offset(s[0] * size.width, s[1] * size.height);
+      final near = ((p - c).distance / (logo * 0.7)).clamp(0.25, 1.0);
+      paint.color = (s[4] == 1 ? _gold : _cream).withValues(
+        alpha: 0.45 * tw * sparkIn * near,
+      );
+      canvas.drawCircle(p, s[2], paint);
+    }
+
+    final ringIn = Curves.easeOutCubic.transform((v / 0.5).clamp(0.0, 1.0));
+    final rot =
+        -math.pi / 6 * (1 - Curves.easeOutCubic.transform(v)) +
+        v * math.pi / 40;
+    final outer = logo * 0.93;
+    final inner = outer * 0.86;
+    final alpha = 0.30 * ringIn;
+    canvas.save();
+    canvas.translate(c.dx, c.dy);
+    canvas.scale(0.92 + 0.08 * ringIn);
+    canvas.rotate(rot);
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..color = _gold.withValues(alpha: alpha);
+    canvas.drawCircle(Offset.zero, outer, line..strokeWidth = 1.1);
+    canvas.drawCircle(Offset.zero, inner, line..strokeWidth = 0.8);
+    canvas.drawCircle(
+      Offset.zero,
+      outer * 1.06,
+      line
+        ..color = _gold.withValues(alpha: alpha * 0.45)
+        ..strokeWidth = 0.6,
+    );
+    line.color = _gold.withValues(alpha: alpha);
+    for (var i = 0; i < 12; i++) {
+      final a = i * math.pi / 6;
+      final d = Offset(math.cos(a), math.sin(a));
+      canvas.drawLine(d * inner, d * outer, line..strokeWidth = 0.8);
+      // Madeni para kenarı gibi çentikler
+      for (var k = 1; k < 6; k++) {
+        final b = a + k * math.pi / 36;
+        final e = Offset(math.cos(b), math.sin(b));
+        canvas.drawLine(
+          e * outer,
+          e * (outer - (k == 3 ? 6 : 3.5)),
+          line..strokeWidth = 0.5,
+        );
+      }
+      final g = a + math.pi / 12;
+      final tp = TextPainter(
+        text: TextSpan(
+          text: _glyphs[i],
+          style: TextStyle(
+            fontFamily: 'Nunito',
+            fontWeight: FontWeight.w700,
+            fontSize: logo * 0.075,
+            color: _gold,
+            height: 1,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+        textScaler: TextScaler.noScaling,
+      )..layout();
+      final m = (inner + outer) / 2;
+      canvas.save();
+      canvas.translate(math.cos(g) * m, math.sin(g) * m);
+      canvas.rotate(-rot); // simgeler dik kalsın
+      canvas.saveLayer(
+        null,
+        Paint()..color = Color.fromRGBO(0, 0, 0, (alpha * 1.6).clamp(0, 1)),
+      );
+      tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
+      canvas.restore();
+      canvas.restore();
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_CoinRingPainter o) => o.logo != logo;
+}
+
 /// Yayı soldan sağa açar.
 class _Wipe extends CustomClipper<Rect> {
   const _Wipe(this.t);
@@ -234,8 +383,7 @@ class _Wipe extends CustomClipper<Rect> {
   final double t;
 
   @override
-  Rect getClip(Size size) =>
-      Rect.fromLTWH(0, 0, size.width * t, size.height);
+  Rect getClip(Size size) => Rect.fromLTWH(0, 0, size.width * t, size.height);
 
   @override
   bool shouldReclip(_Wipe old) => old.t != t;
