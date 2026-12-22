@@ -7,8 +7,8 @@ Son güncelleme: 22 Aralık 2026. Yeni oturumda önce bunu okuyun.
 
 ## Durum
 - Dal: `main` (GitHub: halilcuneytturhan/EmuGider; eski adı gidertakip).
-- App Store'da yayında: 1.0.1. TestFlight'taki son derleme: 1.1.0 (8).
-- Kod 1.2.0; App Store Connect'te 1.2.0 taslağı hazır, **build'i yok** (aşağıda).
+- App Store'da yayında: 1.0.1. TestFlight'taki son derleme: 1.2.0 (1).
+- Kod 1.2.0; App Store Connect'te 1.2.0 taslağı hazır ve build bağlı; **incelemeye gönderilmedi**.
 - Android: Play Console'a henüz bir şey yüklenmedi.
 
 ## Yapılanlar
@@ -105,14 +105,12 @@ Son güncelleme: 22 Aralık 2026. Yeni oturumda önce bunu okuyun.
     adresleri, yeni yeşil görseller (iPhone 6.3" ve iPad 13", 8'er). 66 test geçiyor.
 
 ## >>> KALDIĞIMIZ YER (22.12.2026) <<<
-1. **iOS build alınmadı.** Uygulama yeni Codemagic hesabına eklendi (EmuGider), ama o hesapta
-   EmuGider profili yok. Apple'daki "EmuGider App Store" profili 25.11.2027 bitişli; yeni hesapta
-   yalnız `emu_distribution` (15.12.2027) sertifikası var. İki yol:
-   - eski Codemagic hesabına girip oradan `ios-testflight` başlatmak (Apple'da değişiklik gerekmez), ya da
-   - Apple Developer > Profiles > EmuGider App Store > Edit ile yeni sertifikayı seçip Codemagic >
-     Settings > Code signing identities > Fetch profiles ile eklemek. Kullanıcı bunu henüz ONAYLAMADI.
-2. Build TestFlight'a düşünce 1.2.0 sürümüne bağla; incelemeye GÖNDERME (kullanıcı kararı: önce
-   telefonda denenecek).
+1. **iOS 1.2.0 (1) alındı** (yeni Codemagic hesabı, commit 710e235), TestFlight'ta iç test grubu
+   `emugroup`ta ve App Store Connect'te 1.2.0 taslağına bağlı. "EmuGider App Store" profili kullanıcı
+   onayıyla yeni sertifikaya (15.12.2027) geçirildi; eski Codemagic hesabından artık derlenemez.
+   Yeni hesapta build sayacı 1'den başladı: aynı sürümde numara tekrar etmediği sürece sorun olmaz.
+2. **Sıradaki adım:** telefonda TestFlight'tan dene, sorun yoksa kullanıcı onayıyla incelemeye gönder
+   (onaydan sonra yayın elle yapılacak: "Manually release").
 3. Telefonda bakılacaklar: yeni açılış animasyonu, koyu modda kategori/bütçe, 1.0.1'den
    güncellemede eski harcamaların durması (veritabanı v3→v4), "Harcama ekle" kısayolu.
 
