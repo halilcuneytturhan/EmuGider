@@ -16,6 +16,7 @@ Ekrandaki harcamalar örnek veridir ve görselde "örnek" diye yazılır.
 from __future__ import annotations
 
 import csv
+import json
 import math
 import os
 from dataclasses import dataclass
@@ -33,15 +34,10 @@ ICON_1024 = os.path.join(
 )
 
 # Renkler: ikon/açılış zemini ve uygulama yeşilleri (lib/app/theme/app_palette.dart).
-BG_TOP = (0x0E, 0x3B, 0x2C)      # ikon zemini (banknot yeşili)
-BG_BOTTOM = (0x14, 0x4E, 0x3A)
-GLOW = (0xE2, 0xA9, 0x3A)        # logodaki yayın altını
 MINT = (0xF2, 0xD3, 0x8A)        # açık altın (vurgu)
 WHITE = (0xFF, 0xFF, 0xFF)
 SUB = (0xDC, 0xEB, 0xE3)
 NOTE = (0xE6, 0xC2, 0x6E)
-BEZEL = (0x0B, 0x10, 0x1C)
-BEZEL_EDGE = (0x3A, 0x55, 0x4A)
 
 
 def font(weight: str, size: int) -> ImageFont.FreeTypeFont:
@@ -58,49 +54,53 @@ class Slide:
     title_en: str
     subtitle_en: str
     benefit: str
+    theme: str  # green | cream | night
+    popout: bool = False  # rects.json'daki kart büyütülüp öne çıkarılır
+    second: str | None = None  # ekranın sol yarısında gösterilen ikinci hâli
+    text_bottom: bool = False  # yazı altta, cihaz üstten taşar
 
 
 SLIDES = [
     Slide(1, "ozet_yaziyor", "Yaz, Ekle, bitti",
-          "“taksi 250” yazman yeter; ad ve tutar kendiliğinden ayrılır.",
+          "“taksi 250” yaz; ad ve tutar kendiliğinden ayrılsın.",
           True, "Type it, add it, done",
-          "Just type “taxi 250” – the name and amount are split for you.",
-          "Harcamayı tek satırla, saniyeler içinde kaydetmek"),
-    Slide(2, "gecmis_takvim", "Her gün takvimde",
+          "Type “taxi 250”; the name and amount are split for you.",
+          "Harcamayı tek satırla, saniyeler içinde kaydetmek", "green", popout=True),
+    Slide(2, "gecmis_kategori", "Paran nereye gidiyor?",
+          "Harcamaların kategorilere ayrılır, ayın dağılımı grafikte.",
+          True, "Where does your money go?",
+          "Expenses are sorted into categories; see the month on a chart.",
+          "Ay içinde en çok neye harcandığını anlamak", "cream"),
+    Slide(3, "ozet", "Bütçen kontrol altında",
+          "Ne kadar kaldığını ve günde ne harcayabileceğini gör.",
+          True, "Stay on budget",
+          "See what's left and your daily allowance.",
+          "Ay sonunu getirmek, bütçeyi aşmamak", "green", popout=True),
+    Slide(4, "gecmis_takvim", "Her günün hesabı takvimde",
           "Her günün altında o gün ne kadar harcadığın yazar.",
           True, "Every day on the calendar",
           "Each day shows how much you spent that day.",
-          "Günlük harcamayı takvimde bir bakışta görmek"),
-    Slide(3, "gecmis_kategori", "Paran nereye gidiyor?",
-          "Harcamaların kendiliğinden kategorilere ayrılır, ayın dağılımı grafikte.",
-          True, "Where does your money go?",
-          "Expenses are sorted into categories; see the month on a chart.",
-          "Ay içinde en çok neye harcandığını anlamak"),
-    Slide(4, "ozet", "Bütçen kontrol altında",
-          "Aylık bütçeni gir; ne kadar kaldığını ve günde ne harcayabileceğini gör.",
-          True, "Stay on budget",
-          "Set a monthly budget; see what's left and your daily allowance.",
-          "Ay sonunu getirmek, bütçeyi aşmamak"),
-    Slide(5, "gecmis_gune_ekle", "Unuttuğun günü sonra ekle",
+          "Günlük harcamayı takvimde bir bakışta görmek", "cream"),
+    Slide(5, "koyu_ozet", "Koyu görünüm",
+          "Açık, koyu ya da telefonunla aynı.",
+          True, "Dark mode",
+          "Light, dark or the same as your phone.",
+          "Akşam gözü yormadan kullanmak", "night", second="ozet"),
+    Slide(6, "gecmis_gune_ekle", "Unuttuğun günü sonra ekle",
           "Takvimden günü seç, harcamayı o güne yaz.",
           True, "Add a missed day later",
           "Pick the day on the calendar and log it there.",
-          "Geçmiş günlerin kayıtlarını tamamlamak"),
-    Slide(6, "disa_aktar", "PDF, Word veya CSV",
-          "Ay ay raporunu al, tüm harcamalarını CSV ile yedekle.",
-          False, "PDF, Word or CSV",
-          "Get monthly reports and back up everything as CSV.",
-          "Raporu paylaşmak ve verileri yedeklemek"),
-    Slide(7, "ayarlar", "Akşam hatırlatıcısı",
-          "O gün hiç yazmadıysan seçtiğin saatte bir kez hatırlatır.",
-          False, "Evening reminder",
-          "If you logged nothing today, one nudge at your chosen time.",
-          "Kayıt yazmayı unutmamak"),
-    Slide(8, "gizlilik", "Hesap yok, veriler cihazında",
-          "İnternete bağlanmaz; yazdıkların hiçbir sunucuya gönderilmez.",
-          False, "No account, data stays on device",
-          "Works offline; nothing you type is sent to any server.",
-          "Mali verilerin gizli kalması"),
+          "Geçmiş günlerin kayıtlarını tamamlamak", "cream"),
+    Slide(7, "disa_aktar", "PDF, Word ya da Excel",
+          "Aylık raporunu al, harcamalarını yedekle.",
+          False, "PDF, Word or Excel",
+          "Get monthly reports and back up your expenses.",
+          "Raporu paylaşmak ve verileri yedeklemek", "green", text_bottom=True),
+    Slide(8, "ayarlar", "Hesap yok, reklam yok",
+          "İnternete bağlanmaz; yazdıkların cihazında kalır.",
+          False, "No account, no ads",
+          "Works offline; what you type stays on your device.",
+          "Mali verilerin gizli kalması", "cream"),
 ]
 
 SAMPLE_NOTE = "Ekrandaki harcamalar örnektir"
@@ -108,21 +108,29 @@ SAMPLE_NOTE = "Ekrandaki harcamalar örnektir"
 
 # ---------------------------------------------------------------- yardımcılar
 
-def gradient(w: int, h: int) -> Image.Image:
-    """Dikey yeşil geçiş + üstte yumuşak ışık."""
+THEMES = {
+    # üst renk, alt renk, ışık, ışık gücü, başlık, alt başlık, not
+    "green": ((0x0E, 0x3B, 0x2C), (0x1B, 0x6A, 0x4D), (0x2F, 0x8A, 0x66), 120, WHITE, SUB, NOTE),
+    "cream": ((0xFB, 0xF8, 0xEF), (0xE9, 0xE2, 0xCC), (0xFF, 0xFF, 0xFF), 160,
+              (0x0E, 0x3B, 0x2C), (0x3D, 0x55, 0x4B), (0x7A, 0x62, 0x24)),
+    "night": ((0x05, 0x10, 0x0D), (0x0C, 0x26, 0x1D), (0x1D, 0x54, 0x40), 130, WHITE, SUB, NOTE),
+}
+
+
+def gradient(w: int, h: int, theme: str = "green") -> Image.Image:
+    """Dikey geçiş + cihazın arkasında yumuşak ışık."""
+    top, bottom, light, power = THEMES[theme][:4]
     col = Image.new("RGB", (1, h))
     for y in range(h):
         t = y / max(1, h - 1)
-        col.putpixel((0, y), tuple(
-            round(BG_TOP[i] + (BG_BOTTOM[i] - BG_TOP[i]) * t) for i in range(3)))
+        col.putpixel((0, y), tuple(round(top[i] + (bottom[i] - top[i]) * t) for i in range(3)))
     base = col.resize((w, h), Image.NEAREST)
     glow = Image.new("L", (w, h), 0)
-    d = ImageDraw.Draw(glow)
-    r = int(w * 0.75)
-    d.ellipse((w // 2 - r, -int(r * 1.1), w // 2 + r, int(r * 0.55)), fill=70)
-    glow = soft_blur(glow, w * 0.12)
-    # Altın ışık laciverde karışınca çamurlaşıyor; üst ışık açık lacivert.
-    return Image.composite(Image.new("RGB", (w, h), (0x2A, 0x3F, 0x7A)), base, glow)
+    r = w * 0.62
+    cy = h * 0.42
+    ImageDraw.Draw(glow).ellipse((w / 2 - r, cy - r, w / 2 + r, cy + r), fill=power)
+    glow = soft_blur(glow, w * 0.18)
+    return Image.composite(Image.new("RGB", (w, h), light), base, glow)
 
 
 def soft_blur(mask: Image.Image, radius: float) -> Image.Image:
@@ -176,81 +184,147 @@ def draw_centered(draw: ImageDraw.ImageDraw, lines: list[str], f, y: int, w: int
     return y
 
 
-def place_screen(canvas: Image.Image, screen: Image.Image, box: tuple[int, int, int],
-                 bezel: bool) -> None:
-    """Ekranı (x, y, genişlik) kutusuna koyar; App Store'da ince çerçeveli,
-    Google Play'de çerçevesiz (yalnızca köşeleri yuvarlatılmış kart)."""
-    x, y, sw = box
-    sh = round(sw * screen.height / screen.width)
-    scr = screen.convert("RGB").resize((sw, sh), Image.LANCZOS)
-    radius = round(sw * (0.105 if screen.height > screen.width * 1.6 else 0.035))
+def with_status_bar(screen: Image.Image, tablet: bool) -> Image.Image:
+    """Flutter testi durum çubuğunu çizmez; cihazdaki gibi saat, sinyal, wifi
+    ve pil eklenir (telefonda Dynamic Island ile)."""
+    k = 3  # kenar yumuşatma
+    scr = screen.convert("RGB")
+    pt = scr.width / (1032 if tablet else 402)
+    bar_h = round((24 if tablet else 60) * pt)
+    strip = scr.crop((0, 0, scr.width, bar_h)).resize((scr.width * k, bar_h * k))
+    dark_bg = sum(scr.getpixel((scr.width // 2, 4))) < 380
+    ink = (255, 255, 255) if dark_bg else (0x10, 0x16, 0x14)
+    faint = (120, 135, 128)
+    u = pt * k
+    d = ImageDraw.Draw(strip)
+    cy = (13 if tablet else 32) * u
+    size = 13 if tablet else 17
+    d.text(((24 if tablet else 62) * u, cy), "9:41", font=font("Bold", round(size * u)),
+           fill=ink, anchor="lm" if tablet else "mm")
+    g = size / 17
+    right = strip.width - (20 if tablet else 33) * u
+    # pil
+    bw, bh = 25 * g * u, 12.5 * g * u
+    x0 = right - bw
+    d.rounded_rectangle((x0, cy - bh / 2, right, cy + bh / 2), 3.8 * g * u, outline=faint,
+                        width=max(1, round(1.1 * g * u)))
+    m = 2.1 * g * u
+    d.rounded_rectangle((x0 + m, cy - bh / 2 + m, right - m, cy + bh / 2 - m), 2.2 * g * u, fill=ink)
+    d.rounded_rectangle((right + 1.1 * g * u, cy - 2.1 * g * u, right + 2.6 * g * u,
+                         cy + 2.1 * g * u), 0.8 * g * u, fill=faint)
+    # wifi
+    wx, wy = x0 - 15.5 * g * u, cy + 5.6 * g * u
+    for rad in (11.6, 7.7):
+        q = rad * g * u
+        d.arc((wx - q, wy - q, wx + q, wy + q), 226, 314, fill=ink, width=round(2.3 * g * u))
+    q = 4 * g * u
+    d.pieslice((wx - q, wy - q, wx + q, wy + q), 226, 314, fill=ink)
+    # sinyal
+    sx = wx - 30 * g * u
+    for i, hh in enumerate((4.2, 6.6, 9.2, 12)):
+        if tablet:
+            break
+        bx = sx + i * 4.9 * u
+        d.rounded_rectangle((bx, cy + 6 * u - hh * u, bx + 3.2 * u, cy + 6 * u), 0.9 * u, fill=ink)
+    if not tablet:
+        mid = strip.width / 2
+        d.rounded_rectangle((mid - 62 * u, 14 * u, mid + 62 * u, 50.5 * u), 18.2 * u, fill=(0, 0, 0))
+    scr.paste(strip.resize((scr.width, bar_h), Image.LANCZOS), (0, 0))
+    return scr
 
-    # gölge
-    pad = round(sw * 0.06) if bezel else round(sw * 0.02)
-    shadow = Image.new("L", canvas.size, 0)
-    ImageDraw.Draw(shadow).rounded_rectangle(
-        (x - pad, y - pad + round(sw * 0.03), x + sw + pad, y + sh + pad + round(sw * 0.03)),
-        radius + pad, fill=150)
-    shadow = soft_blur(shadow, sw * 0.045)
-    canvas.paste(Image.new("RGB", canvas.size, (2, 14, 12)), (0, 0), shadow)
 
+def drop_shadow(canvas: Image.Image, box, radius: int, blur: float, dy: int, power: int) -> None:
+    mask = Image.new("L", canvas.size, 0)
+    x0, y0, x1, y1 = box
+    ImageDraw.Draw(mask).rounded_rectangle((x0, y0 + dy, x1, y1 + dy), radius, fill=power)
+    canvas.paste(Image.new("RGB", canvas.size, (2, 18, 13)), (0, 0), soft_blur(mask, blur))
+
+
+def place_screen(canvas: Image.Image, scr: Image.Image, x: int, y: int, sw: int,
+                 bezel: bool, tablet: bool) -> None:
+    """Ekranı koyar: App Store'da cihaz çerçeveli, Google Play'de çerçevesiz kart."""
+    sh = round(sw * scr.height / scr.width)
+    scr = scr.resize((sw, sh), Image.LANCZOS)
+    radius = round(sw * (0.022 if tablet else 0.137))
+    drop_shadow(canvas, (x, y, x + sw, y + sh), radius, sw * 0.05, round(sw * 0.03), 135)
     if bezel:
-        b = round(sw * 0.032)
-        outer = (sw + 2 * b, sh + 2 * b)
-        edge = Image.new("RGB", outer, BEZEL_EDGE)
-        canvas.paste(edge, (x - b, y - b), rounded_mask(outer, radius + b))
-        e = max(2, round(sw * 0.004))
-        inner = (outer[0] - 2 * e, outer[1] - 2 * e)
-        canvas.paste(Image.new("RGB", inner, BEZEL), (x - b + e, y - b + e),
-                     rounded_mask(inner, radius + b - e))
-    else:
-        e = max(2, round(sw * 0.004))
-        outer = (sw + 2 * e, sh + 2 * e)
-        canvas.paste(Image.new("RGB", outer, BEZEL_EDGE), (x - e, y - e),
-                     rounded_mask(outer, radius + e))
-    canvas.paste(scr, (x, y), rounded_mask((sw, sh), radius))
+        b = round(sw * (0.024 if tablet else 0.027))
+        e = max(3, round(sw * 0.006))
+        for grow, color in ((b + e, (0x6E, 0x78, 0x73)), (b + round(e * 0.35), (0x2B, 0x32, 0x2F)),
+                            (b, (0x05, 0x07, 0x06))):
+            size = (sw + 2 * grow, sh + 2 * grow)
+            canvas.paste(Image.new("RGB", size, color), (x - grow, y - grow),
+                         rounded_mask(size, radius + grow, 2))
+    canvas.paste(scr, (x, y), rounded_mask((sw, sh), radius, 2))
+
+
+def place_popout(canvas: Image.Image, scr: Image.Image, rect, x: int, y: int, sw: int,
+                 zoom: float) -> None:
+    """Gerçek ekrandaki kartı aynı yerde büyütüp öne çıkarır."""
+    k = sw / scr.width
+    l, t, r_, b = (round(v) for v in rect)
+    card = scr.crop((l, t, r_, b))
+    size = (round(card.width * k * zoom), round(card.height * k * zoom))
+    cx = x + (l + r_) / 2 * k
+    px, py = round(cx - size[0] / 2), round(y + t * k - size[1] * 0.02)  # üstteki kartı örtmesin
+    radius = round(size[0] * 0.066)
+    drop_shadow(canvas, (px, py, px + size[0], py + size[1]), radius, sw * 0.03,
+                round(sw * 0.018), 120)
+    canvas.paste(card.resize(size, Image.LANCZOS), (px, py), rounded_mask(size, radius, 2))
 
 
 def compose(slide: Slide, w: int, h: int, kind: str, bezel: bool) -> Image.Image:
-    screen = Image.open(os.path.join(SCREENS, kind, f"{slide.screen}.png"))
-    canvas = gradient(w, h)
-    d = ImageDraw.Draw(canvas)
-
     tablet = kind == "tablet"
-    unit = min(w, h * 0.5625) if not tablet else w * 0.72
-    title_f = font("ExtraBold", round(unit * 0.082))
-    sub_f = font("SemiBold", round(unit * 0.040))
-    note_f = font("Bold", round(unit * 0.026))
-    text_w = round(w * (0.86 if not tablet else 0.70))
 
-    y = round(h * 0.045)
+    def load(name: str) -> Image.Image:
+        return with_status_bar(Image.open(os.path.join(SCREENS, kind, f"{name}.png")), tablet)
+
+    screen = load(slide.screen)
+    canvas = gradient(w, h, slide.theme)
+    title_c, sub_c, note_c = THEMES[slide.theme][4:]
+    unit = min(w, h * 0.5) if not tablet else w * 0.72
+    title_f = font("ExtraBold", round(unit * (0.108 if not tablet else 0.086)))
+    sub_f = font("SemiBold", round(unit * (0.047 if not tablet else 0.038)))
+    note_f = font("SemiBold", round(unit * (0.027 if not tablet else 0.022)))
+    text_w = round(w * (0.88 if not tablet else 0.94))
     t_lines = wrap(slide.title, title_f, text_w)
-    y = draw_centered(d, t_lines, title_f, y, w, WHITE, round(title_f.size * 1.14))
-    y += round(sub_f.size * 0.45)
     s_lines = wrap(slide.subtitle, sub_f, text_w)
-    y = draw_centered(d, s_lines, sub_f, y, w, SUB, round(sub_f.size * 1.32))
+    t_h, s_h = round(title_f.size * 1.08), round(sub_f.size * 1.30)
+    gap = round(sub_f.size * 0.55)
+    note_h = round(note_f.size * 2.1)
+    block = len(t_lines) * t_h + gap + len(s_lines) * s_h + note_h
 
-    if slide.sample:
-        y += round(note_f.size * 0.7)
-        tw = note_f.getlength(SAMPLE_NOTE)
-        ph, pw = round(note_f.size * 1.75), round(tw + note_f.size * 1.8)
-        px0 = (w - pw) // 2
-        d.rounded_rectangle((px0, y, px0 + pw, y + ph), ph // 2,
-                            outline=NOTE, width=max(2, round(note_f.size * 0.09)))
-        d.text((w / 2, y + ph / 2), SAMPLE_NOTE, font=note_f, fill=NOTE, anchor="mm")
-        y += ph
-
-    top = y + round(h * 0.035)
-    bottom_margin = round(h * 0.035)
-    frame = 0.032 if bezel else 0.004
-    avail_h = h - top - bottom_margin
-    aspect = screen.width / screen.height
-    sw = min(round(w * (0.80 if not tablet else 0.82)),
-             round(avail_h * aspect / (1 + 2 * frame * aspect)))
-    sh = round(sw / aspect)
+    # Yazı alanı bütün görsellerde aynı yükseklikte: cihazlar aynı hizada başlar.
+    zone = 2 * t_h + gap + 2 * s_h + note_h if not tablet else t_h + gap + s_h + note_h
+    margin = round(h * 0.042)
+    sw = round(w * (0.84 if not tablet else 0.86))
+    sh = round(sw * screen.height / screen.width)
     x = (w - sw) // 2
-    yy = top + round(sw * frame) + max(0, (avail_h - sh - 2 * round(sw * frame)) // 2)
-    place_screen(canvas, screen, (x, yy, sw), bezel)
+    if slide.text_bottom:
+        y_text = h - margin - zone + (zone - block) // 2
+        y = h - margin - zone - round(h * 0.03) - sh
+    else:
+        y_text = margin + max(0, (zone - block) // 2)
+        y = margin + zone + round(h * 0.03)
+
+    if slide.second:
+        # Aynı ekran: solda açık, sağda koyu; çapraz kesim.
+        mask = Image.new("L", screen.size, 0)
+        sx, sy = screen.size
+        ImageDraw.Draw(mask).polygon([(0, 0), (sx * 0.62, 0), (sx * 0.38, sy), (0, sy)], fill=255)
+        screen.paste(load(slide.second), (0, 0), mask)
+    place_screen(canvas, screen, x, y, sw, bezel, tablet)
+    if slide.popout:
+        with open(os.path.join(SCREENS, kind, "rects.json"), encoding="utf-8") as fp:
+            rect = json.load(fp)[slide.screen]
+        place_popout(canvas, screen, rect, x, y, sw, 1.22 if not tablet else 1.5)
+
+    d = ImageDraw.Draw(canvas)
+    y_text = draw_centered(d, t_lines, title_f, y_text, w, title_c, t_h) + gap
+    y_text = draw_centered(d, s_lines, sub_f, y_text, w, sub_c, s_h)
+    if slide.sample:
+        d.text((w / 2, y_text + round(note_f.size * 0.6)), SAMPLE_NOTE, font=note_f,
+               fill=note_c, anchor="mt")
     return canvas
 
 

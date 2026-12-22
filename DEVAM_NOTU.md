@@ -8,7 +8,7 @@ Son güncelleme: 22 Aralık 2026. Yeni oturumda önce bunu okuyun.
 ## Durum
 - Dal: `main` (GitHub: halilcuneytturhan/EmuGider; eski adı gidertakip).
 - App Store'da yayında: 1.0.1. TestFlight'taki son derleme: 1.2.0 (1).
-- Kod 1.2.0; App Store Connect'te 1.2.0 taslağı hazır ve build bağlı; **incelemeye gönderilmedi**.
+- 1.2.0 (1) **22.12.2026 20:17'de Apple incelemesine gönderildi** (Waiting for Review). Yayın elle.
 - Android: Play Console'a henüz bir şey yüklenmedi.
 
 ## Yapılanlar
@@ -104,14 +104,21 @@ Son güncelleme: 22 Aralık 2026. Yeni oturumda önce bunu okuyun.
     App Store Connect 1.2.0 taslağına yazılanlar: açıklama, "What's New", destek ve gizlilik
     adresleri, yeni yeşil görseller (iPhone 6.3" ve iPad 13", 8'er). 66 test geçiyor.
 
+17. **22.12.2026 — Mağaza görselleri v2** (App Store'a yüklendi, iPhone 6.3" ve iPad 13"): yeşil/krem/gece
+    zeminler, durum çubuklu cihaz, öne çıkan kartlar, koyu görünüm görseli. Sıra ve tasarım:
+    `store_assets/README.md`. Ekran testini telefon ve tablet için AYRI çalıştırın; birlikte tablet düşüyor.
+    Google Play seti de üretildi, yüklenmedi. Görselleri değiştirmek için 20:06'daki ilk gönderim geri
+    çekildi; App Store Connect'teki "Developer Rejected / Removed" bundandır, Apple'ın reddi değil.
+
 ## >>> KALDIĞIMIZ YER (22.12.2026) <<<
 1. **iOS 1.2.0 (1) alındı** (yeni Codemagic hesabı, commit 710e235), TestFlight'ta iç test grubu
    `emugroup`ta ve App Store Connect'te 1.2.0 taslağına bağlı. "EmuGider App Store" profili kullanıcı
    onayıyla yeni sertifikaya (15.12.2027) geçirildi; eski Codemagic hesabından artık derlenemez.
    Yeni hesapta build sayacı 1'den başladı: aynı sürümde numara tekrar etmediği sürece sorun olmaz.
-2. **Sıradaki adım:** telefonda TestFlight'tan dene, sorun yoksa kullanıcı onayıyla incelemeye gönder
-   (onaydan sonra yayın elle yapılacak: "Manually release").
-3. Telefonda bakılacaklar: yeni açılış animasyonu, koyu modda kategori/bütçe, 1.0.1'den
+2. **Sıradaki adım:** Apple'ın sonucunu bekle (48 saate kadar). Onaylanırsa App Store Connect'te elle
+   "Release"; reddedilirse App Review'daki mesajı oku. İnceleme notunda "ekran kaydı ekli" yazıyor ama
+   sayfada ekli dosya görülmedi; Apple isterse iPhone'dan ekran kaydı gerekir.
+3. Yayına almadan önce telefonda bakılacaklar (denendiği teyit edilmedi): yeni açılış animasyonu, koyu modda kategori/bütçe, 1.0.1'den
    güncellemede eski harcamaların durması (veritabanı v3→v4), "Harcama ekle" kısayolu.
 
 ## Önceki durum (09.12.2026)

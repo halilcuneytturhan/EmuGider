@@ -18,14 +18,15 @@
 Hepsi alfa kanalı olmayan 24 bit RGB PNG'dir (Play simgesi hariç).
 
 ## Sıra
-1 Yaz, Ekle, bitti · 2 Her gün takvimde · 3 Paran nereye gidiyor? (kategoriler) · 4 Bütçen kontrol altında ·
-5 Unuttuğun günü sonra ekle · 6 PDF, Word veya CSV · 7 Akşam hatırlatıcısı · 8 Hesap yok, veriler cihazında
+1 Yaz, Ekle, bitti · 2 Paran nereye gidiyor? · 3 Bütçen kontrol altında · 4 Her günün hesabı takvimde ·
+5 Koyu görünüm · 6 Unuttuğun günü sonra ekle · 7 PDF, Word ya da Excel · 8 Hesap yok, reklam yok
 
 ## Tasarım
-Zemin #070F26 → #101E45 (ikon zemini, gece laciverti), üst ışık #2A3F7A, vurgu altın #FFD86A,
-alt başlık #D9DFF0.
+Üç zemin sırayla: banknot yeşili, krem ve (koyu görünüm için) gece yeşili; değerler
+`build_store_assets.py` içindeki `THEMES`. Cihaz kadrajdan taşar, durum çubuğu betikte çizilir,
+1 ve 3'te gerçek ekrandaki kart büyütülüp öne çıkarılır (yeri `rects.json`'dan gelir).
 Yazı tipi Nunito (ExtraBold başlık, SemiBold alt başlık), uygulamaya gömülü olan font.
-Tutar gösteren ekranlarda "Ekrandaki harcamalar örnektir" etiketi var.
+Tutar gösteren ekranlarda "Ekrandaki harcamalar örnektir" yazısı var.
 Gösterilmeyenler (uygulamada yok): tekrarlayan gider, fiş, banka bağlantısı, bulut.
 
 ## Resmî kaynaklar

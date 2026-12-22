@@ -1,15 +1,19 @@
 // Mağaza görselleri için gerçek uygulama ekranlarını üretir (CI testi değildir):
 //   flutter test tool/store/store_screens_test.dart
 // Çıktı: store_assets/source/screens/{phone,tablet}/*.png
-//   phone : 390x844 mantıksal nokta, 3x  → 1170x2532 px
+//   phone : 402x874 mantıksal nokta, 3x  → 1206x2622 px (iPhone 6.3")
 //   tablet: 1032x1376 mantıksal nokta, 2x → 2064x2752 px (iPad 13")
+// rects.json: büyütülerek öne çıkarılan kartların ekrandaki yeri (piksel).
 // Ekranlardaki bütün harcamalar ÖRNEK veridir; gerçek kullanıcı verisi yoktur.
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:emugider/app/app.dart';
 import 'package:emugider/app/app_state.dart';
+import 'package:emugider/app/theme/appearance.dart';
 import 'package:emugider/core/services/reminder_scheduler.dart';
+import 'package:emugider/features/shared/quick_entry_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -146,14 +150,24 @@ Future<void> _capture(
   await tester.pumpWidget(RepaintBoundary(child: EmuGiderApp(state: state)));
   await _settle(tester);
 
+  final rects = <String, List<double>>{};
+  void mark(String name, Finder finder) {
+    final b = tester.getRect(finder);
+    rects[name] = [
+      for (final v in [b.left, b.top, b.right, b.bottom]) v * ratio,
+    ];
+  }
+
   // 1) Özet: yazma anı ("taksi 250" yazılmış, henüz eklenmemiş).
   await tester.enterText(find.byKey(const Key('quickEntryField')), 'taksi 250');
   await _shot(tester, dir, 'ozet_yaziyor', ratio);
+  mark('ozet_yaziyor', find.byType(QuickEntryCard));
   await tester.enterText(find.byKey(const Key('quickEntryField')), '');
   FocusManager.instance.primaryFocus?.unfocus();
 
   // 2) Özet: sık kullanılanlar ve bugün eklenenler.
   await _shot(tester, dir, 'ozet', ratio);
+  mark('ozet', find.byKey(const Key('budgetCard')));
 
   // 3) Geçmiş güne ekle.
   await tester.tap(find.byKey(const Key('addPastDay')));
@@ -182,7 +196,7 @@ Future<void> _capture(
   final header = tester.getTopLeft(find.text('Kasım kategorileri'));
   await tester.drag(
     find.text('Kasım kategorileri'),
-    Offset(0, 120 - header.dy),
+    Offset(0, padding.top + 14 - header.dy),
   );
   await _shot(tester, dir, 'gecmis_kategori', ratio);
 
@@ -199,6 +213,19 @@ Future<void> _capture(
   // 8) Gizlilik politikası.
   await tester.tap(find.text('Gizlilik Politikası'));
   await _shot(tester, dir, 'gizlilik', ratio);
+  await tester.tap(find.byTooltip('Geri'));
+  await _settle(tester);
+
+  // 9) Koyu görünüm: kategoriler ve Özet.
+  await tester.runAsync(() => state.setAppearance(Appearance.dark));
+  await tester.tap(find.byKey(const ValueKey('nav:Geçmiş')));
+  await _shot(tester, dir, 'koyu_kategori', ratio);
+  await tester.tap(find.byKey(const ValueKey('nav:Özet')));
+  await _shot(tester, dir, 'koyu_ozet', ratio);
+
+  File(
+    'store_assets/source/screens/$dir/rects.json',
+  ).writeAsStringSync(jsonEncode(rects));
 
   await tester.pumpWidget(const SizedBox());
   await _settle(tester);
@@ -211,9 +238,9 @@ void main() {
     await _capture(
       tester,
       dir: 'phone',
-      logical: const Size(390, 844),
+      logical: const Size(402, 874),
       ratio: 3,
-      padding: const EdgeInsets.only(top: 47, bottom: 34),
+      padding: const EdgeInsets.only(top: 62, bottom: 34),
     );
   });
 
