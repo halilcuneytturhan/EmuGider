@@ -1,16 +1,15 @@
 # EmuGider devam notu
 
-Son güncelleme: 13 Aralık 2026. Yeni oturumda önce bunu okuyun.
+Son güncelleme: 22 Aralık 2026. Yeni oturumda önce bunu okuyun.
 
-> **Doğru klasör:** `C:\Users\cavus\Desktop\gidertakip` (git deposu, GitHub ile eşli).
-> Masaüstündeki `gidertakip-main` 9 Kasım'dan kalma ESKİ bir kopyadır (git yok); orada
-> çalışmayın. 11–12 Aralık'ta yanlışlıkla orada yapılan işler bu depoya taşındı.
+> **Doğru klasör:** `C:\Users\cavus\Desktop\Emu Technologies\EmuGider` (git deposu, GitHub ile eşli).
+> Yanındaki `EmuGider-main` 13 Aralık'tan kalma git'siz ESKİ bir kopyadır; orada çalışmayın.
 
 ## Durum
-- Dal: `main` (GitHub: halilcuneytturhan/gidertakip). Çalışma ağacı temiz; 13.12.2026'daki
-  işler (logo, kategoriler, bütçe, mağaza görselleri) main'e birleştirilip push edildi.
-- iOS 1.0.0 (3) TestFlight'ta, iç test grubunda; kullanıcı telefona kurdu, test ediyor.
-- Android: `flutter build apk --debug` geçiyor; Play Console'a henüz bir şey yüklenmedi.
+- Dal: `main` (GitHub: halilcuneytturhan/EmuGider; eski adı gidertakip).
+- App Store'da yayında: 1.0.1. TestFlight'taki son derleme: 1.1.0 (8).
+- Kod 1.2.0; App Store Connect'te 1.2.0 taslağı hazır, **build'i yok** (aşağıda).
+- Android: Play Console'a henüz bir şey yüklenmedi.
 
 ## Yapılanlar
 1. **İkon ve açılış** (EMU ailesi, koyu zemin, "Gider" yazılı ikon). Araçlar: `tool/brand/`.
@@ -99,16 +98,23 @@ Son güncelleme: 13 Aralık 2026. Yeni oturumda önce bunu okuyun.
     Uygulama içi palet banknot yeşili (açık `#145A42`, koyu zemin `#0A1F18`, vurgu `#247454`);
     PDF, bildirim, mağaza görselleri de yeşil. Madde 14'teki lacivert-altın GEÇERSİZ.
 
-## >>> KALDIĞIMIZ YER (13.12.2026) <<<
-1. ~~Uygulama içi renkler hâlâ yeşil~~ (22.12'de lacivert-altına geçti, madde 14) (`lib/app/theme/app_palette.dart`: `green`, `greenDeep`,
-   `greenSoft`; açık + koyu palet). Kullanıcıya lacivert-altına çevirelim mi diye soruldu,
-   cevap bekleniyor. Değişirse mağaza görselleri yeniden üretilmeli
-   (`store_assets/README.md`'deki komutlar).
-2. Sürüm hâlâ `1.1.0+1`. Kategoriler/bütçe ile çıkılacaksa `pubspec.yaml` 1.2.0'a yükseltilmeli,
-   "What's New" yazılmalı.
-3. Cihazda kontrol edilmedi: yeni açılış animasyonu (para katmanı), koyu modda kategori/bütçe
-   ekranları, v3→v4 veritabanı yükseltmesi gerçek cihazda.
-4. Codemagic → TestFlight derlemesi, sonra App Store'a gönderim; yeni görselleri yüklemek.
+16. **22.12.2026 — 1.2.0 hazırlığı:** `pubspec.yaml` 1.2.0+1. Depo adı değişince GitHub Pages adresi
+    de değişti: `/gidertakip/legal/…` artık 404, doğrusu `/EmuGider/legal/…`. Yayındaki 1.0.1
+    hâlâ eski (kırık) gizlilik/destek adresini gösterir; 1.2.0 yayınlanınca düzelir.
+    App Store Connect 1.2.0 taslağına yazılanlar: açıklama, "What's New", destek ve gizlilik
+    adresleri, yeni yeşil görseller (iPhone 6.3" ve iPad 13", 8'er). 66 test geçiyor.
+
+## >>> KALDIĞIMIZ YER (22.12.2026) <<<
+1. **iOS build alınmadı.** Uygulama yeni Codemagic hesabına eklendi (EmuGider), ama o hesapta
+   EmuGider profili yok. Apple'daki "EmuGider App Store" profili 25.11.2027 bitişli; yeni hesapta
+   yalnız `emu_distribution` (15.12.2027) sertifikası var. İki yol:
+   - eski Codemagic hesabına girip oradan `ios-testflight` başlatmak (Apple'da değişiklik gerekmez), ya da
+   - Apple Developer > Profiles > EmuGider App Store > Edit ile yeni sertifikayı seçip Codemagic >
+     Settings > Code signing identities > Fetch profiles ile eklemek. Kullanıcı bunu henüz ONAYLAMADI.
+2. Build TestFlight'a düşünce 1.2.0 sürümüne bağla; incelemeye GÖNDERME (kullanıcı kararı: önce
+   telefonda denenecek).
+3. Telefonda bakılacaklar: yeni açılış animasyonu, koyu modda kategori/bütçe, 1.0.1'den
+   güncellemede eski harcamaların durması (veritabanı v3→v4), "Harcama ekle" kısayolu.
 
 ## Önceki durum (09.12.2026)
 - 1.0.1 App Store'da yayında (05.12.2026). Ekran görüntüleri için yeni "iPhone with Dynamic
